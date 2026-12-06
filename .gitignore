@@ -32,9 +32,14 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
+
+# local postgres cluster (for local dev before Vercel Neon provisioning)
+/.pgdata/
+/*.log
 
 # typescript
 *.tsbuildinfo
