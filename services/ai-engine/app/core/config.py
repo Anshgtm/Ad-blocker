@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
+    ai_env: str = "development"
     ai_engine_host: str = "0.0.0.0"
     ai_engine_port: int = 8000
     internal_ai_service_secret: str = "dev-internal-secret"

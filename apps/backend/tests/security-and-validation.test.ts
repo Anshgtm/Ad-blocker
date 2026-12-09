@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { assertProductionEnvSafety, env } from "../src/config/env.js";
+import { enhancePromptText } from "../src/services/aiClientService.js";
 import {
   generateResetToken,
   hashPassword,
@@ -77,5 +79,21 @@ describe("Backend security, auth, storage, and image validation", () => {
     expect(calculateGenerationCost("trellis2", "standard")).toBe(10);
     expect(calculateGenerationCost("trellis2", "high")).toBe(15);
     expect(calculateGenerationCost("triposr", "draft")).toBe(3);
+  });
+
+  it("blocks insecure default secrets in production mode and enhances prompts", () => {
+    expect(() =>
+      assertProductionEnvSafety({ ...env, NODE_ENV: "production" })
+    ).toThrow();
+    expect(() =>
+      assertProductionEnvSafety({
+        ...env,
+        NODE_ENV: "production",
+        JWT_SECRET: "a".repeat(64),
+        INTERNAL_AI_SERVICE_SECRET: "b".repeat(32),
+      })
+    ).not.toThrow();
+
+    expect(enhancePromptText("vintage camera")).toContain("physically based PBR");
   });
 });

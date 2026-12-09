@@ -80,7 +80,8 @@ export function buildSignedLocalReadUrl(objectKey: string, ttlSeconds = 900): st
     expires: String(expiresAt),
     sig,
   });
-  return `http://localhost:${env.PORT}/api/uploads/local?${params.toString()}`;
+  const baseUrl = env.BACKEND_PUBLIC_URL ?? `http://localhost:${env.PORT}`;
+  return `${baseUrl}/api/uploads/local?${params.toString()}`;
 }
 
 export async function createSignedUploadUrl(params: {
@@ -137,7 +138,8 @@ export async function createSignedDownloadUrl(
   if (options?.downloadFileName) {
     query.set("download", options.downloadFileName);
   }
-  return `http://localhost:${env.PORT}/api/uploads/local?${query.toString()}`;
+  const baseUrl = env.BACKEND_PUBLIC_URL ?? `http://localhost:${env.PORT}`;
+  return `${baseUrl}/api/uploads/local?${query.toString()}`;
 }
 
 export async function writeLocalObject(objectKey: string, data: Buffer): Promise<void> {
