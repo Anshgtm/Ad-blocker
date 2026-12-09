@@ -443,7 +443,7 @@ export function ModelViewportInner({
   );
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative flex-1 w-full h-full min-h-[320px]">
       {showLeva && !compact && (
         <>
           <Leva collapsed={false} />

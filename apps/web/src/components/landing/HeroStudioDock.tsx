@@ -85,11 +85,11 @@ export function HeroStudioDock({
     <div className="rounded-md border border-[#2B302B] bg-[#171917] overflow-hidden">
       {/* Studio Dock Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2B302B] bg-[#1C1F1C] px-4 py-2.5">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-[11px] uppercase tracking-wider text-[#92978F]">
             Interactive Preview
           </span>
-          <div className="hidden sm:flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             {SAMPLE_GLB_ASSETS.map((sample) => (
               <button
                 key={sample.id}
@@ -231,7 +231,7 @@ export function HeroStudioDock({
 
         {/* Right: Actual 3D Model Showcase */}
         <div className="lg:col-span-7 flex flex-col bg-[#101110]">
-          <div className="h-[360px] sm:h-[420px]">
+          <div className="h-[360px] sm:h-[420px] flex flex-col">
             <ModelViewer modelUrl={activeSample.glbUrl} compact={true} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#2B302B] bg-[#171917] px-4 py-2 text-xs">

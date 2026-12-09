@@ -5,22 +5,11 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Box,
-  Coins,
-  FolderPlus,
-  Layers,
-  Plus,
-  Search,
-  Sparkles,
-  Trash2,
-  User as UserIcon,
-} from "lucide-react";
+import { Box, FolderPlus, Plus, Search, Trash2 } from "lucide-react";
 import { createProjectSchema, type CreateProjectInput } from "@platform/shared-validation";
+import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
 import { GenerationStatusBadge } from "@/components/workspace/GenerationStatusBadge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -38,7 +27,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { authApi, extractApiErrorMessage, generationsApi, projectsApi } from "@/lib/api-client";
 
@@ -103,22 +91,22 @@ export default function DashboardPage() {
   const generations = generationsData?.generations ?? [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
-      {/* Welcome Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-            Studio Overview
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-50">
-            Welcome back{user ? `, ${user.name}` : ""}
+    <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 space-y-8">
+      {/* Header */}
+      <div className="flex flex-col gap-4 border-b border-[#2B302B] pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-[#92978F]">
+            Dashboard
+          </span>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#F5F5F0]">
+            {user ? `${user.name} — Workspace` : "Workspace"}
           </h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Manage 3D generation jobs, project workspaces, and exported PBR assets.
+          <p className="font-mono text-xs text-[#71776F]">
+            {user?.email ?? ""} · {user?.credits ?? 0} credits available · {stats?.activeGenerations ?? 0} active jobs
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <Dialog open={projectDialogOpen} onOpenChange={setProjectDialogOpen}>
             <DialogTrigger asChild>
               <Button variant="outline" size="sm">
@@ -130,18 +118,14 @@ export default function DashboardPage() {
               <DialogHeader>
                 <DialogTitle>Create Project</DialogTitle>
                 <DialogDescription>
-                  Organize related Text-to-3D and Image-to-3D assets inside a project folder.
+                  Group related Text-to-3D and Image-to-3D models into a folder.
                 </DialogDescription>
               </DialogHeader>
               <form
                 onSubmit={projectForm.handleSubmit((vals) => createProjectMutation.mutate(vals))}
                 className="mt-4 space-y-4"
               >
-                {projectError && (
-                  <div className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-                    {projectError}
-                  </div>
-                )}
+                {projectError && <ErrorState message={projectError} />}
                 <div className="space-y-1.5">
                   <Label htmlFor="project-title">Title</Label>
                   <Input
@@ -150,7 +134,7 @@ export default function DashboardPage() {
                     {...projectForm.register("title")}
                   />
                   {projectForm.formState.errors.title && (
-                    <p className="text-[11px] text-red-400">
+                    <p className="text-[11px] text-[#EF4444]">
                       {projectForm.formState.errors.title.message}
                     </p>
                   )}
@@ -173,121 +157,91 @@ export default function DashboardPage() {
           <Button asChild size="sm">
             <Link href="/workspace">
               <Plus className="h-4 w-4" />
-              <span>Create New 3D Model</span>
+              <span>New 3D Generation</span>
             </Link>
           </Button>
         </div>
       </div>
 
-      {/* Stats + User Profile */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Total Generations</CardDescription>
-            <CardTitle className="text-2xl font-mono">
-              {stats ? stats.totalGenerations : "—"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-zinc-500 flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-emerald-400" />
-            <span>{stats ? `${stats.completedGenerations} completed` : "Loading stats"}</span>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Active Jobs</CardDescription>
-            <CardTitle className="text-2xl font-mono">
-              {stats ? stats.activeGenerations : "—"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-zinc-500 flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-            <span>Queued & running on GPU</span>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Remaining Credits</CardDescription>
-            <CardTitle className="text-2xl font-mono">
-              {user ? user.credits : "—"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-zinc-500 flex items-center gap-1.5">
-            <Coins className="h-3.5 w-3.5 text-emerald-400" />
-            <span>{stats ? `${stats.creditsUsedTotal} used lifetime` : "Metered usage"}</span>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Studio Profile</CardDescription>
-            <CardTitle className="text-sm truncate">{user?.email ?? "—"}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-zinc-400 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5">
-              <UserIcon className="h-3.5 w-3.5 text-zinc-400" />
-              <span>{user?.role ?? "user"}</span>
-            </span>
-            <Badge variant="outline">{projects.length} projects</Badge>
-          </CardContent>
-        </Card>
+      {/* Compact Account & Queue Strip */}
+      <div className="grid grid-cols-2 divide-x divide-[#2B302B] rounded-md border border-[#2B302B] bg-[#171917] sm:grid-cols-4">
+        <div className="p-4">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#71776F]">Total Assets</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-[#F5F5F0]">
+            {stats?.totalGenerations ?? "—"}
+          </p>
+        </div>
+        <div className="p-4">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#71776F]">Completed</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-[#F5F5F0]">
+            {stats?.completedGenerations ?? "—"}
+          </p>
+        </div>
+        <div className="p-4">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#71776F]">Projects</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-[#F5F5F0]">{projects.length}</p>
+        </div>
+        <div className="p-4">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#71776F]">Credits Used</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-[#F5F5F0]">
+            {stats?.creditsUsedTotal ?? "—"}
+          </p>
+        </div>
       </div>
 
-      {/* Projects Row */}
+      {/* Projects */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-zinc-100">Projects</h2>
-          <span className="text-xs text-zinc-500">{projects.length} total</span>
+          <h2 className="text-sm font-semibold text-[#F5F5F0]">Projects</h2>
+          <span className="font-mono text-[11px] text-[#71776F]">{projects.length} total</span>
         </div>
 
         {projectsLoading ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Skeleton className="h-24" />
-            <Skeleton className="h-24" />
-            <Skeleton className="h-24" />
-          </div>
+          <LoadingState label="Loading projects" />
         ) : projects.length === 0 ? (
-          <Card className="p-6 text-center text-xs text-muted-foreground">
-            No projects yet. Create a project folder to organize your 3D assets.
-          </Card>
+          <EmptyState
+            title="No projects yet"
+            description="Create a project folder to organize generated models by scene or product."
+          />
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="divide-y divide-[#2B302B] rounded-md border border-[#2B302B] bg-[#171917]">
             {projects.map((project) => (
-              <Card key={project.id} className="flex items-start justify-between p-4">
-                <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-medium text-zinc-100 truncate">{project.title}</p>
-                  <p className="text-xs text-zinc-400 line-clamp-2">
+              <div
+                key={project.id}
+                className="flex items-center justify-between gap-4 px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#F5F5F0] truncate">{project.title}</p>
+                  <p className="text-xs text-[#92978F] truncate">
                     {project.description || "No description"}
                   </p>
-                  <p className="text-[11px] font-mono text-zinc-500">
-                    {new Date(project.createdAt).toLocaleDateString()}
-                  </p>
                 </div>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => deleteProjectMutation.mutate(project.id)}
-                  title="Delete Project"
-                  className="text-zinc-500 hover:text-red-400 shrink-0"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </Card>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="font-mono text-[11px] text-[#71776F]">
+                    {new Date(project.createdAt).toLocaleDateString()}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => deleteProjectMutation.mutate(project.id)}
+                    aria-label="Delete project"
+                    className="rounded p-1.5 text-[#71776F] hover:bg-[#222622] hover:text-[#EF4444] cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
             ))}
           </div>
         )}
       </section>
 
-      {/* Search & Recent Generations */}
+      {/* Recent Generations */}
       <section className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-semibold text-zinc-100">Recent Generations</h2>
+          <h2 className="text-sm font-semibold text-[#F5F5F0]">Recent Generations</h2>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-56">
-              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-zinc-500" />
+              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#71776F]" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -297,7 +251,7 @@ export default function DashboardPage() {
             </div>
 
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="h-8 w-[135px] text-xs">
+              <SelectTrigger className="h-8 w-[132px] text-xs">
                 <SelectValue placeholder="Mode" />
               </SelectTrigger>
               <SelectContent>
@@ -308,7 +262,7 @@ export default function DashboardPage() {
             </Select>
 
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="h-8 w-[135px] text-xs">
+              <SelectTrigger className="h-8 w-[132px] text-xs">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -323,27 +277,25 @@ export default function DashboardPage() {
         </div>
 
         {generationsLoading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Skeleton className="h-48" />
-            <Skeleton className="h-48" />
-            <Skeleton className="h-48" />
-          </div>
+          <LoadingState label="Loading recent generations" />
         ) : generations.length === 0 ? (
-          <Card className="p-10 text-center space-y-3">
-            <Box className="mx-auto h-8 w-8 text-zinc-600" />
-            <p className="text-sm font-medium text-zinc-200">No generations match your filters</p>
-            <p className="text-xs text-muted-foreground">
-              Launch the studio to generate your first Text-to-3D or Image-to-3D asset.
-            </p>
-            <Button asChild size="sm">
-              <Link href="/workspace">Open 3D Workspace</Link>
-            </Button>
-          </Card>
+          <EmptyState
+            title="No generations found"
+            description="Open the 3D workspace to generate a new model from text or an image."
+            action={
+              <Button asChild size="sm">
+                <Link href="/workspace">Open Workspace</Link>
+              </Button>
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {generations.map((gen) => (
-              <Card key={gen.id} className="overflow-hidden flex flex-col justify-between">
-                <div className="aspect-video bg-zinc-950 border-b border-border flex items-center justify-center overflow-hidden">
+              <div
+                key={gen.id}
+                className="flex flex-col justify-between overflow-hidden rounded-md border border-[#2B302B] bg-[#171917]"
+              >
+                <div className="aspect-video border-b border-[#2B302B] bg-[#101110] flex items-center justify-center overflow-hidden">
                   {gen.model?.thumbnailUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -352,36 +304,37 @@ export default function DashboardPage() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex flex-col items-center gap-1.5 text-zinc-600">
-                      <Box className="h-6 w-6" />
-                      <span className="text-[11px] font-mono">{gen.stage}</span>
+                    <div className="flex flex-col items-center gap-1.5 text-[#71776F]">
+                      <Box className="h-5 w-5" />
+                      <span className="font-mono text-[11px]">{gen.stage}</span>
                     </div>
                   )}
                 </div>
-                <CardContent className="p-4 space-y-3">
+
+                <div className="p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <GenerationStatusBadge status={gen.status} />
-                    <span className="font-mono text-[11px] text-zinc-500">{gen.provider}</span>
+                    <span className="font-mono text-[11px] text-[#71776F]">{gen.provider}</span>
                   </div>
-                  <p className="text-xs text-zinc-200 line-clamp-2">
+                  <p className="text-xs text-[#F5F5F0] line-clamp-2">
                     {gen.prompt || "Image-to-3D reconstruction"}
                   </p>
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-zinc-500">
-                      {new Date(gen.createdAt).toLocaleString()}
+                  <div className="flex items-center justify-between border-t border-[#2B302B] pt-3">
+                    <span className="font-mono text-[10px] text-[#71776F]">
+                      {new Date(gen.createdAt).toLocaleDateString()}
                     </span>
                     {gen.model ? (
                       <Button asChild size="sm" variant="secondary" className="h-7 text-xs">
-                        <Link href={`/models/${gen.model.id}`}>Open 3D</Link>
+                        <Link href={`/models/${gen.model.id}`}>Inspect 3D</Link>
                       </Button>
                     ) : (
                       <Button asChild size="sm" variant="outline" className="h-7 text-xs">
-                        <Link href={`/workspace?generationId=${gen.id}`}>Inspect</Link>
+                        <Link href={`/workspace?generationId=${gen.id}`}>Open Job</Link>
                       </Button>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             ))}
           </div>
         )}

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Box, Download, ExternalLink, Search, Trash2 } from "lucide-react";
+import { EmptyState, LoadingState } from "@/components/common/States";
 import { GenerationStatusBadge } from "@/components/workspace/GenerationStatusBadge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -15,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { generationsApi, modelsApi } from "@/lib/api-client";
 
 export default function HistoryPage() {
@@ -55,18 +54,20 @@ export default function HistoryPage() {
   const generations = data?.generations ?? [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 space-y-6">
+      <div className="flex flex-col gap-4 border-b border-[#2B302B] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-[#92978F]">
             Archive
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Generation History</h1>
+          </span>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#F5F5F0]">
+            Generation History
+          </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-56">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-zinc-500" />
+            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#71776F]" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -76,7 +77,7 @@ export default function HistoryPage() {
           </div>
 
           <Select value={modeFilter} onValueChange={setModeFilter}>
-            <SelectTrigger className="h-8 w-[135px] text-xs">
+            <SelectTrigger className="h-8 w-[132px] text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -87,7 +88,7 @@ export default function HistoryPage() {
           </Select>
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-8 w-[135px] text-xs">
+            <SelectTrigger className="h-8 w-[132px] text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -101,28 +102,26 @@ export default function HistoryPage() {
       </div>
 
       {isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-20" />
-          <Skeleton className="h-20" />
-          <Skeleton className="h-20" />
-        </div>
+        <LoadingState label="Loading generation archive" />
       ) : generations.length === 0 ? (
-        <Card className="p-10 text-center space-y-3">
-          <Box className="mx-auto h-8 w-8 text-zinc-600" />
-          <p className="text-sm font-medium">No generation records found</p>
-          <Button asChild size="sm">
-            <Link href="/workspace">Start a Generation</Link>
-          </Button>
-        </Card>
+        <EmptyState
+          title="No generation records found"
+          description="Submitted Text-to-3D and Image-to-3D jobs appear here with thumbnails and export links."
+          action={
+            <Button asChild size="sm">
+              <Link href="/workspace">Start Generation</Link>
+            </Button>
+          }
+        />
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-[#2B302B] rounded-md border border-[#2B302B] bg-[#171917]">
           {generations.map((gen) => (
-            <Card
+            <div
               key={gen.id}
-              className="p-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-center gap-4 min-w-0">
-                <div className="h-16 w-24 shrink-0 overflow-hidden rounded-md border border-border bg-zinc-950 flex items-center justify-center">
+                <div className="h-14 w-20 shrink-0 overflow-hidden rounded border border-[#2B302B] bg-[#101110] flex items-center justify-center">
                   {gen.model?.thumbnailUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -131,21 +130,21 @@ export default function HistoryPage() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <Box className="h-5 w-5 text-zinc-600" />
+                    <Box className="h-4 w-4 text-[#71776F]" />
                   )}
                 </div>
 
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <GenerationStatusBadge status={gen.status} />
-                    <span className="text-xs font-mono text-zinc-400">{gen.type}</span>
-                    <span className="text-xs font-mono text-zinc-500">· {gen.provider}</span>
+                    <span className="font-mono text-[11px] text-[#92978F]">{gen.type}</span>
+                    <span className="font-mono text-[11px] text-[#71776F]">· {gen.provider}</span>
                   </div>
-                  <p className="text-sm font-medium text-zinc-100 truncate">
+                  <p className="text-sm font-medium text-[#F5F5F0] truncate">
                     {gen.prompt || "Image-to-3D model"}
                   </p>
-                  <p className="text-[11px] text-zinc-500">
-                    {new Date(gen.createdAt).toLocaleString()}
+                  <p className="font-mono text-[10px] text-[#71776F]">
+                    {gen.id} · {new Date(gen.createdAt).toLocaleString()}
                   </p>
                 </div>
               </div>
@@ -168,23 +167,22 @@ export default function HistoryPage() {
                       <Download className="h-3.5 w-3.5" />
                       <span>GLB</span>
                     </Button>
-                    <Button
+                    <button
                       type="button"
-                      size="icon"
-                      variant="ghost"
                       onClick={() => deleteModelMutation.mutate(gen.model!.id)}
-                      className="text-zinc-500 hover:text-red-400"
+                      aria-label="Delete model"
+                      className="rounded p-1.5 text-[#71776F] hover:bg-[#222622] hover:text-[#EF4444] cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </button>
                   </>
                 ) : (
                   <Button asChild size="sm" variant="outline">
-                    <Link href={`/workspace?generationId=${gen.id}`}>View Job</Link>
+                    <Link href={`/workspace?generationId=${gen.id}`}>Open Job</Link>
                   </Button>
                 )}
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       )}
