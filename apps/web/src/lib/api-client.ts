@@ -27,6 +27,7 @@ export const SOCKET_BASE_URL =
 export const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  timeout: 4000,
   headers: {
     "Content-Type": "application/json",
   },

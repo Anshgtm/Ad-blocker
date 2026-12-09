@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["three", "@platform/shared-types", "@platform/shared-validation"],
+  devIndicators: false,
+  allowedDevOrigins: ["192.168.137.1", "localhost"],
+  transpilePackages: ["@platform/shared-types", "@platform/shared-validation"],
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
+    optimizePackageImports: ["framer-motion", "@react-three/drei"],
   },
   images: {
     unoptimized: true,
