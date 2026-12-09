@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "CloakAudit Shield — AI Ad, Popup & Tracker Blocker",
+  "version": "1.0.0",
+  "description": "Zero-lag native ad, popup, and tracker blocker with plain-English leak explanations, auto-reject cookie handling, and AI Surgical Site Unbreaker.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "storage",
+    "tabs",
+    "activeTab",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "ui/popup.html",
+    "default_title": "CloakAudit Shield",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "ui/sidepanel.html"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads_and_trackers",
+        "enabled": true,
+        "path": "rules/ads-and-trackers.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/page-guard.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/shield.js"],
+      "run_at": "document_start",
+      "world": "ISOLATED"
+    }
+  ]
+}
