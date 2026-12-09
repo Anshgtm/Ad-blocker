@@ -31,17 +31,17 @@ export function ProtectedAppShell({ children }: { children: ReactNode }) {
 
   if (isLoading && !isWorkspaceRoute) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="h-14 border-b border-border px-6 flex items-center justify-between">
-          <Skeleton className="h-6 w-32" />
+      <div className="min-h-screen bg-[#101110]">
+        <div className="h-14 border-b border-[#2B302B] px-6 flex items-center justify-between">
+          <Skeleton className="h-6 w-28" />
           <Skeleton className="h-8 w-24" />
         </div>
-        <div className="mx-auto max-w-7xl p-6 space-y-4">
-          <Skeleton className="h-8 w-64" />
+        <div className="mx-auto max-w-[1440px] p-6 space-y-4">
+          <Skeleton className="h-8 w-56" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Skeleton className="h-32" />
-            <Skeleton className="h-32" />
-            <Skeleton className="h-32" />
+            <Skeleton className="h-28" />
+            <Skeleton className="h-28" />
+            <Skeleton className="h-28" />
           </div>
         </div>
       </div>
@@ -53,17 +53,18 @@ export function ProtectedAppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-[#101110]">
       <GenerationSocketBridge enabled={isAuthenticated} />
       <Navbar variant="app" />
       {!isAuthenticated && isWorkspaceRoute && !isLoading && (
-        <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
-          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+        <div className="border-b border-[#2B302B] bg-[#171917] px-4 py-2 text-xs text-[#92978F]">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
             <span>
-              Studio Preview Mode — Enter prompts, test image uploads, and inspect 3D models. Sign in (with backend running) to queue live GPU jobs.
+              Guest Preview — Inspect sample GLBs and prepare prompts or images. Login with the
+              backend running to submit GPU jobs.
             </span>
             <Button asChild size="sm" variant="outline" className="h-7 text-xs">
-              <Link href="/login">Sign In</Link>
+              <Link href="/login">Login</Link>
             </Button>
           </div>
         </div>
