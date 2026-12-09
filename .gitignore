@@ -1,48 +1,38 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
+# Dependencies
+node_modules/
+.pnp
 .pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
 
-# testing
-/coverage
+# Next.js & Build Outputs
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (never track any .env* files in git)
+# Environment & Secrets (never commit real secrets)
 .env
 .env.local
 .env.*.local
-.env*
+!.env.example
 
-# vercel
-.vercel
+# Local Storage & Temp Artifacts
+.local-storage/
+.pgdata/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
-# local postgres cluster (for local dev before Vercel Neon provisioning)
-/.pgdata/
-/*.log
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.pem

@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MeshForge AI — Text-to-3D & Image-to-3D Generation Platform
 
-## Getting Started
+Production-oriented monorepo for generating realistic, textured 3D assets (GLB/GLTF/OBJ) from text prompts or reference images using open-source, self-hostable AI pipelines.
 
-First, run the development server:
+## Monorepo Layout
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- `apps/web`: Next.js App Router + TypeScript + Tailwind CSS + shadcn/ui + React Three Fiber 3D Studio
+- `apps/backend`: Node.js + Express + TypeScript + MongoDB (Mongoose) + Redis/BullMQ + Socket.IO API & Workers
+- `services/ai-engine`: Python 3.11 FastAPI AI Service + Open-Source Model Providers + Trimesh/Open3D/Blender Post-Processing
+- `packages/shared-types`: Shared TypeScript contracts across web and backend
+- `packages/shared-validation`: Shared Zod validation schemas
+- `infrastructure/`: Isolated GPU worker Dockerfiles & Nginx reverse proxy
+- `docs/`: Architecture, API, Model Licensing, and Deployment guides
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Quick Start (Local Development)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Copy environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+2. Install JS/TS dependencies:
+   ```bash
+   npm install
+   ```
+3. Start MongoDB, Redis, MinIO (or full stack via Docker):
+   ```bash
+   docker compose up -d mongodb redis minio
+   ```
+4. Run the Python AI Engine (Python 3.11 recommended):
+   ```bash
+   cd services/ai-engine
+   python -m venv .venv
+   # Activate venv, then:
+   pip install -r requirements.txt
+   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+5. Start Backend & Frontend:
+   ```bash
+   npm run dev:backend
+   npm run dev:web
+   ```

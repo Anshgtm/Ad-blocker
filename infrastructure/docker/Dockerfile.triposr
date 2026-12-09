@@ -1,0 +1,24 @@
+# Isolated worker environment for TripoSR (MIT License)
+# Requires: NVIDIA GPU >= 6-8GB VRAM (or CPU fallback)
+FROM nvidia/cuda:12.4.1-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 python3.11-venv python3-pip git build-essential \
+    libgl1-mesa-glx libglib2.0-0 && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/triposr
+RUN python3.11 -m pip install --no-cache-dir --upgrade pip && \
+    python3.11 -m pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cu124 && \
+    python3.11 -m pip install --no-cache-dir transformers huggingface-hub trimesh pillow rembg[gpu]
+
+# Clone TripoSR when building worker image:
+# RUN git clone https://github.com/VAST-AI-Research/TripoSR.git /opt/triposr/repo && \
+#     python3.11 -m pip install --no-cache-dir -r /opt/triposr/repo/requirements.txt
+
+WORKDIR /app
+COPY services/ai-engine/app /app/app
+CMD ["python3.11", "-m", "app.workers.triposr_runner"]

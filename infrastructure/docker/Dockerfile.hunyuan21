@@ -1,0 +1,25 @@
+# Isolated worker environment for Tencent Hunyuan3D-2.1
+# Requires: NVIDIA GPU >= 16-24GB VRAM, CUDA 12.8+, Linux x86_64
+# License: Tencent Hunyuan 3D 2.1 Community License Agreement (check regional/commercial restrictions).
+FROM nvidia/cuda:12.8.0-devel-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 python3.11-venv python3-pip git build-essential \
+    libgl1-mesa-glx libglib2.0-0 libegl1-mesa && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/hunyuan3d
+RUN python3.11 -m pip install --no-cache-dir --upgrade pip && \
+    python3.11 -m pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cu128 && \
+    python3.11 -m pip install --no-cache-dir diffusers transformers accelerate huggingface-hub trimesh pillow rembg[gpu]
+
+# Clone Hunyuan3D-2.1 when building GPU worker image:
+# RUN git clone https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1.git /opt/hunyuan3d/repo && \
+#     python3.11 -m pip install --no-cache-dir -r /opt/hunyuan3d/repo/requirements.txt
+
+WORKDIR /app
+COPY services/ai-engine/app /app/app
+CMD ["python3.11", "-m", "app.workers.hunyuan21_runner"]

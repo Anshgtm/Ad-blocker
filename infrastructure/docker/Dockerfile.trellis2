@@ -1,0 +1,27 @@
+# Isolated worker environment for Microsoft TRELLIS.2-4B
+# Requires: NVIDIA GPU >= 24GB VRAM, CUDA 12.4, Linux x86_64
+# License: MIT (core code/weights); review NVIDIA nvdiffrast/nvdiffrec terms before commercial rendering use.
+FROM nvidia/cuda:12.4.1-devel-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+ENV ATTN_BACKEND=flash-attn
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 python3.11-venv python3-pip git build-essential \
+    libgl1-mesa-glx libglib2.0-0 libegl1-mesa && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/trellis2
+# Install PyTorch 2.6.0 + CUDA 12.4 and TRELLIS.2 dependencies in isolated environment
+RUN python3.11 -m pip install --no-cache-dir --upgrade pip && \
+    python3.11 -m pip install --no-cache-dir torch==2.6.0 torchvision --index-url https://download.pytorch.org/whl/cu124 && \
+    python3.11 -m pip install --no-cache-dir huggingface-hub pillow numpy trimesh
+
+# Clone and install TRELLIS.2 when building GPU worker image:
+# RUN git clone -b main https://github.com/microsoft/TRELLIS.2.git --recursive /opt/trellis2/repo
+# RUN cd /opt/trellis2/repo && ./setup.sh
+
+WORKDIR /app
+COPY services/ai-engine/app /app/app
+CMD ["python3.11", "-m", "app.workers.trellis2_runner"]
