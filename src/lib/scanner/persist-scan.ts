@@ -8,8 +8,27 @@ import {
   type ScanRunRecord,
 } from "@/db/schema";
 import { generateComplianceIntelligence } from "@/lib/ai/analyzer";
+import { sanitizeForPostgresText } from "@/lib/privacy/redact";
 import { runPrivacyAuditScan } from "@/lib/scanner/playwright-scanner";
 import type { ScanProfile } from "@/lib/types";
+
+function stripNullBytesDeep<T>(value: T): T {
+  if (typeof value === "string") {
+    return sanitizeForPostgresText(value) as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => stripNullBytesDeep(item)) as T;
+  }
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      const cleanKey = sanitizeForPostgresText(k);
+      out[cleanKey] = stripNullBytesDeep(v);
+    }
+    return out as T;
+  }
+  return value;
+}
 
 export interface FullScanPayload {
   scan: ScanRunRecord;
@@ -95,14 +114,14 @@ export async function createAndExecuteScan(params: {
         fingerprintingCount: result.fingerprints.filter(
           (f) => f.phase === "pre_consent",
         ).length,
-        darkPatternFlagsJson: result.darkPatternAnalysis,
-        leakedDataSummaryJson: aiOut.report.keyViolations,
-        cookiesPreJson: result.cookiesPre,
-        cookiesPostJson: result.cookiesPost,
-        storagePreJson: result.storagePre,
-        storagePostJson: result.storagePost,
-        fingerprintsJson: result.fingerprints,
-        aiSummaryJson: aiOut.report,
+        darkPatternFlagsJson: stripNullBytesDeep(result.darkPatternAnalysis),
+        leakedDataSummaryJson: stripNullBytesDeep(aiOut.report.keyViolations),
+        cookiesPreJson: stripNullBytesDeep(result.cookiesPre),
+        cookiesPostJson: stripNullBytesDeep(result.cookiesPost),
+        storagePreJson: stripNullBytesDeep(result.storagePre),
+        storagePostJson: stripNullBytesDeep(result.storagePost),
+        fingerprintsJson: stripNullBytesDeep(result.fingerprints),
+        aiSummaryJson: stripNullBytesDeep(aiOut.report),
         aiMode: aiOut.aiMode,
         durationMs: result.durationMs,
         completedAt: new Date(),
@@ -110,8 +129,8 @@ export async function createAndExecuteScan(params: {
       .where(eq(scanRuns.id, created.id));
 
     if (result.requests.length > 0) {
-      await db.insert(detectedRequests).values(
-        result.requests.map((r) => ({
+      const rows = result.requests.map((r) =>
+        stripNullBytesDeep({
           scanId: created.id,
           phase: r.phase,
           url: r.url,
@@ -136,8 +155,13 @@ export async function createAndExecuteScan(params: {
           leakedSignalsJson: r.leakedSignalsJson,
           payloadShapeJson: r.payloadShapeJson,
           aiClassificationJson: classificationByDomain.get(r.domain) ?? null,
-        })),
+        }),
       );
+
+      const BATCH_SIZE = 40;
+      for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+        await db.insert(detectedRequests).values(rows.slice(i, i + BATCH_SIZE));
+      }
     }
 
     return {

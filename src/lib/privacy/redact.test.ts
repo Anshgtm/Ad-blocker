@@ -76,4 +76,17 @@ describe("Local PII Redaction Guardrail", () => {
     expect(redactCookieValue("GA1.2.987654321.1700000000")).toContain("[len:26]");
     expect(redactCookieValue("GA1.2.987654321.1700000000")).not.toContain("987654321");
   });
+
+  it("handles binary/protobuf/gzipped POST bodies without leaking NUL bytes into Postgres JSONB", () => {
+    const binaryBody = "ā\u0000\u0000\x01\x02\ufffdprotobuf=value\u0000";
+    const shape = extractRedactedPayloadShape(
+      "https://www.youtube.com/youtubei/v1/log_event?alt=json",
+      binaryBody,
+      "application/x-protobuf",
+    );
+    expect(shape).not.toBeNull();
+    const serialized = JSON.stringify(shape);
+    expect(serialized).not.toContain("\\u0000");
+    expect(shape?.detectedSignals).toContain("binary_or_compressed_telemetry");
+  });
 });

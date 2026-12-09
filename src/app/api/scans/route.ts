@@ -33,8 +33,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const builtInDemoOrigin =
-      process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
+    const builtInDemoOrigin = request.nextUrl.origin;
 
     const result = await createAndExecuteScan({
       url: parsed.data.url,

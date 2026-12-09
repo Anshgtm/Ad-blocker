@@ -28,12 +28,46 @@ const SENSITIVE_PARAM_RE =
   /(email|mail|phone|tel|mobile|token|auth|secret|password|passwd|pwd|session|sid|jwt|key|api_key|apikey|ssn|dob|address|zip|postal|ip|user_id|uid|cid|fbclid|gclid|ttclid)/i;
 
 /**
+ * Strips NUL bytes (\u0000) and invalid control characters that PostgreSQL JSONB rejects.
+ */
+export function sanitizeForPostgresText(input: string): string {
+  if (!input) return input;
+  return input.replace(/\u0000/g, "").replace(/[\x01-\x08\x0b\x0c\x0e-\x1f]/g, "");
+}
+
+function isLikelyBinaryPayload(text: string, contentType?: string | null): boolean {
+  const ct = (contentType || "").toLowerCase();
+  if (
+    ct.includes("octet-stream") ||
+    ct.includes("protobuf") ||
+    ct.includes("grpc") ||
+    ct.includes("msgpack")
+  ) {
+    return true;
+  }
+  if (!text) return false;
+  let controlOrReplacementCount = 0;
+  const sampleLen = Math.min(text.length, 512);
+  for (let i = 0; i < sampleLen; i++) {
+    const code = text.charCodeAt(i);
+    if (
+      code === 0 ||
+      code === 0xfffd ||
+      (code < 32 && code !== 9 && code !== 10 && code !== 13)
+    ) {
+      controlOrReplacementCount += 1;
+    }
+  }
+  return controlOrReplacementCount >= 3 || controlOrReplacementCount / sampleLen > 0.05;
+}
+
+/**
  * Redacts PII, auth tokens, emails, phone numbers, IPs, and long secret identifiers
  * locally before storing structural telemetry or calling any LLM.
  */
 export function redactText(input: string): string {
   if (!input) return input;
-  return input
+  return sanitizeForPostgresText(input)
     .replace(BEARER_RE, "Bearer [REDACTED_TOKEN]")
     .replace(JWT_RE, "[REDACTED_JWT]")
     .replace(EMAIL_RE, "[REDACTED_EMAIL]")
@@ -195,8 +229,24 @@ export function extractRedactedPayloadShape(
   const byteLength = Buffer.byteLength(postData, "utf8");
   const lowerType = (contentType || "").toLowerCase();
 
+  // Guard against binary / gzipped / protobuf beacons (e.g. YouTube / log204)
+  if (isLikelyBinaryPayload(postData, contentType)) {
+    signals.add("binary_or_compressed_telemetry");
+    return {
+      format: "text",
+      topLevelKeys: [],
+      queryKeys: urlMeta.queryKeys,
+      detectedSignals: Array.from(signals),
+      redactedSample: {
+        ...redactedSample,
+        body: `[BINARY_OR_COMPRESSED_PAYLOAD:${byteLength}b]`,
+      },
+      byteLength,
+    };
+  }
+
   // Attempt JSON parse when JSON header or JSON-looking body
-  const trimmed = postData.trim();
+  const trimmed = sanitizeForPostgresText(postData).trim();
   if (lowerType.includes("json") || trimmed.startsWith("{") || trimmed.startsWith("[")) {
     try {
       const parsed = JSON.parse(trimmed) as unknown;
@@ -209,12 +259,14 @@ export function extractRedactedPayloadShape(
 
       if (rootObj) {
         for (const [k, v] of Object.entries(rootObj).slice(0, 35)) {
-          topLevelKeys.add(k);
+          const cleanKey = sanitizeForPostgresText(k).slice(0, 80);
+          if (!cleanKey) continue;
+          topLevelKeys.add(cleanKey);
           const strVal = typeof v === "string" ? v : JSON.stringify(v ?? "");
-          for (const sig of classifySignalKey(k, strVal)) {
+          for (const sig of classifySignalKey(cleanKey, strVal)) {
             signals.add(sig);
           }
-          redactedSample[k] = summarizeScalar(k, v);
+          redactedSample[cleanKey] = summarizeScalar(cleanKey, v);
         }
       }
 
@@ -235,11 +287,13 @@ export function extractRedactedPayloadShape(
     try {
       const form = new URLSearchParams(trimmed);
       for (const [k, v] of form.entries()) {
-        topLevelKeys.add(k);
-        for (const sig of classifySignalKey(k, v)) {
+        const cleanKey = sanitizeForPostgresText(k).slice(0, 80);
+        if (!cleanKey) continue;
+        topLevelKeys.add(cleanKey);
+        for (const sig of classifySignalKey(cleanKey, v)) {
           signals.add(sig);
         }
-        redactedSample[k] = SENSITIVE_PARAM_RE.test(k)
+        redactedSample[cleanKey] = SENSITIVE_PARAM_RE.test(cleanKey)
           ? "[REDACTED]"
           : redactText(v).slice(0, 36);
       }
