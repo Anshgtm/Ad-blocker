@@ -5,9 +5,12 @@ import {
   Activity,
   AlertOctagon,
   ArrowUpRight,
+  Blocks,
+  Download,
   EyeOff,
   GitBranch,
   Layers,
+  Radar,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -67,8 +70,10 @@ async function RecentScansFeed() {
     <div className="grid gap-3 md:grid-cols-2">
       {recent.map((scan) => {
         const grade = scan.aiSummaryJson?.complianceGrade || "—";
-        const badgeTone =
-          scan.riskScore <= 15
+        const isFailed = scan.status === "failed";
+        const badgeTone = isFailed
+          ? "border-rose-500/40 bg-rose-500/10 text-rose-300"
+          : scan.riskScore <= 15
             ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
             : scan.riskScore <= 59
               ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
@@ -84,10 +89,12 @@ async function RecentScansFeed() {
                       {scan.domain}
                     </span>
                     <Badge variant="outline" className={badgeTone}>
-                      {scan.riskScore}/100 · {grade}
+                      {isFailed ? "Failed" : `${scan.riskScore}/100 · ${grade}`}
                     </Badge>
                   </div>
-                  <p className="text-xs text-zinc-400 truncate">{scan.url}</p>
+                  <p className="text-xs text-zinc-400 truncate">
+                    {isFailed && scan.errorMessage ? scan.errorMessage.slice(0, 90) : scan.url}
+                  </p>
                   <div className="flex flex-wrap gap-3 text-[11px] font-mono text-zinc-500">
                     <span>{scan.preConsentCount} pre-consent</span>
                     <span>{scan.cnameCloakedCount} CNAME</span>
@@ -144,6 +151,56 @@ export default function HomePage() {
           </div>
 
           <AuditLauncher />
+
+          <div className="grid gap-3 md:grid-cols-2">
+            <Link href="/extension" className="group">
+              <Card className="border-cyan-500/25 bg-zinc-900/60 transition group-hover:border-cyan-400/50 group-hover:bg-zinc-900">
+                <CardContent className="p-4 flex items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
+                      <Blocks className="h-4.5 w-4.5" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+                        Chrome &amp; Edge Blocker Extension (MV3)
+                        <Badge className="bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[10px]">
+                          Zero-Lag Shield
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-zinc-400 mt-0.5">
+                        Block ads, popups, CNAME trackers &amp; fingerprinting in your browser with AI Surgical Unbreak rules.
+                      </p>
+                    </div>
+                  </div>
+                  <Download className="h-4 w-4 shrink-0 text-zinc-400 group-hover:text-cyan-300" />
+                </CardContent>
+              </Card>
+            </Link>
+
+            <Link href="/monitoring" className="group">
+              <Card className="border-purple-500/25 bg-zinc-900/60 transition group-hover:border-purple-400/50 group-hover:bg-zinc-900">
+                <CardContent className="p-4 flex items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-400">
+                      <Radar className="h-4.5 w-4.5" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+                        Scheduled Monitoring &amp; Scan Diffs
+                        <Badge className="bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[10px]">
+                          B2B SaaS
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-zinc-400 mt-0.5">
+                        Re-scan saved domains and catch newly injected trackers or consent regressions across deploys.
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-400 group-hover:text-purple-300" />
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
         </section>
 
         {/* Recent Audits */}

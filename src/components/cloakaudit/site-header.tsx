@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { ShieldCheck, FlaskConical, Activity } from "lucide-react";
+import {
+  Activity,
+  Blocks,
+  FlaskConical,
+  Radar,
+  ShieldCheck,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 export function SiteHeader({
@@ -29,16 +35,37 @@ export function SiteHeader({
               Live Auditor
             </Link>
             <Link
+              href="/extension"
+              className="transition hover:text-zinc-100 flex items-center gap-1.5"
+            >
+              <Blocks className="h-3.5 w-3.5 text-cyan-400" />
+              Chrome Extension &amp; Blocker
+            </Link>
+            <Link
+              href="/monitoring"
+              className="transition hover:text-zinc-100 flex items-center gap-1.5"
+            >
+              <Radar className="h-3.5 w-3.5 text-purple-400" />
+              Monitoring &amp; Diffs
+            </Link>
+            <Link
               href="/demo-site"
               className="transition hover:text-zinc-100 flex items-center gap-1.5"
             >
               <FlaskConical className="h-3.5 w-3.5 text-amber-400" />
-              Compliance Lab Target
+              Compliance Lab
             </Link>
           </nav>
         </div>
 
         <div className="flex items-center gap-2.5">
+          <Link
+            href="/extension"
+            className="md:hidden inline-flex items-center gap-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-xs text-cyan-300"
+          >
+            <Blocks className="h-3 w-3" />
+            Extension
+          </Link>
           <Badge
             variant="outline"
             className={
@@ -52,7 +79,7 @@ export function SiteHeader({
                 aiGatewayConfigured ? "bg-emerald-400" : "bg-amber-400"
               }`}
             />
-            {aiGatewayConfigured ? "AI Gateway Connected" : "Deterministic Policy Engine"}
+            {aiGatewayConfigured ? "AI Gateway Connected" : "Deterministic Engine"}
           </Badge>
         </div>
       </div>
