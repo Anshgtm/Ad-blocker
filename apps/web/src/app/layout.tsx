@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ToastViewport } from "@/components/ui/toast";
 import "./globals.css";
+import "./tokens.css";
 
 export const metadata: Metadata = {
   title: "MeshForge — From Imagination to Geometry",

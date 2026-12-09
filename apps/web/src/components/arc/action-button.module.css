@@ -1,0 +1,123 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+.button[data-variant="secondary"] {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) {
+    background: var(--accent-strong);
+  }
+  .button[data-variant="secondary"]:hover:not(:disabled) {
+    background: #2a2f2a;
+    border-color: var(--border-strong);
+  }
+}
+.button:disabled {
+  cursor: not-allowed;
+}
+.button:disabled:not([data-state="pending"]) {
+  opacity: 0.55;
+}
+.button[data-state="pending"] {
+  cursor: progress;
+}
+.content {
+  display: inline-flex;
+  min-height: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.morph {
+  position: relative;
+  display: inline-grid;
+  min-width: 0;
+  justify-items: start;
+}
+.morph[data-morphing] {
+  clip-path: inset(-0.6em 0 -0.6em -0.3em);
+}
+.sizer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: pre;
+}
+.label {
+  grid-area: 1 / 1;
+  white-space: pre;
+}
+.iconSlot {
+  display: grid;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  place-items: center;
+}
+.phase {
+  grid-area: 1 / 1;
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+}
+.arrow {
+  flex: none;
+}
+.statusIcon {
+  color: currentColor;
+}
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: arc-spin 0.7s linear infinite;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@keyframes arc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+  .spinner {
+    animation: none;
+  }
+}

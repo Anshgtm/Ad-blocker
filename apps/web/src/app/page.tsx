@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, Box, ChevronDown } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Box, ChevronDown } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { HeroStudioDock } from "@/components/landing/HeroStudioDock";
 import { ModelGallery } from "@/components/models/ModelGallery";
@@ -104,31 +104,86 @@ export default function LandingPage() {
   const [activeSample, setActiveSample] = useState<SampleAsset>(SAMPLE_GLB_ASSETS[0]!);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) {
+        return;
+      }
+      if (e.key.toLowerCase() === "g") {
+        e.preventDefault();
+        const dock = document.getElementById("studio-dock");
+        dock?.scrollIntoView({ behavior: "smooth", block: "center" });
+        const promptEl = document.getElementById("hero-prompt");
+        if (promptEl instanceof HTMLTextAreaElement) {
+          promptEl.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#101110] text-[#F5F5F0]">
       <Navbar variant="marketing" />
 
-      {/* Editorial Hero + Interactive 3D Studio Dock */}
-      <section className="border-b border-[#2B302B]">
-        <div className="mx-auto max-w-[1440px] px-4 pt-12 pb-16 sm:px-6 lg:pt-16 lg:pb-20 space-y-10">
-          <div className="mx-auto max-w-2xl text-center space-y-4">
-            <h1 className="text-3xl font-semibold tracking-tight text-[#F5F5F0] sm:text-5xl leading-[1.08]">
-              From imagination to geometry.
+      {/* Aurora Hero + Docked Studio Frame */}
+      <section className="relative overflow-hidden border-b border-[#2B302B] bg-[#0B0C0D]">
+        {/* Vertical Aurora Curtain Backdrop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <div
+            className="absolute -top-24 left-1/2 h-[540px] w-[1100px] -translate-x-1/2 opacity-80 blur-[70px]"
+            style={{
+              background:
+                "radial-gradient(ellipse 65% 55% at 50% 35%, rgba(16, 185, 129, 0.22), transparent 70%), linear-gradient(90deg, rgba(16, 185, 129, 0.0) 10%, rgba(20, 184, 166, 0.24) 28%, rgba(168, 85, 247, 0.16) 45%, rgba(56, 189, 248, 0.22) 62%, rgba(168, 85, 247, 0.18) 78%, rgba(16, 185, 129, 0.0) 92%)",
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(11,12,13,0.15) 0%, rgba(11,12,13,0.4) 60%, #101110 100%)",
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-[1440px] px-4 pt-16 sm:px-6 lg:pt-20 space-y-12">
+          <div className="mx-auto max-w-2xl text-center space-y-5">
+            <h1 className="text-4xl font-semibold tracking-tight text-[#F5F5F0] sm:text-5xl lg:text-[56px] leading-[1.06]">
+              From imagination
+              <br />
+              to geometry.
             </h1>
-            <p className="text-sm sm:text-base text-[#92978F] leading-relaxed">
-              Transform your ideas and photographs into realistic, textured 3D models using AI.
+            <p className="mx-auto max-w-lg text-sm sm:text-base text-[#A8ADA6] leading-relaxed">
+              Transform your ideas and photographs into realistic, textured 3D models using
+              open-source AI pipelines.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Button asChild size="lg">
-                <Link href="/workspace">
-                  <span>Get Started</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/docs">Documentation</Link>
-              </Button>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <Link
+                href="/workspace"
+                className="inline-flex h-10 items-center justify-center rounded-full bg-[#F5F5F0] px-6 text-sm font-medium text-[#101110] transition-colors duration-150 hover:bg-white"
+              >
+                Start free
+              </Link>
+              <a
+                href="#studio-dock"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 text-sm font-medium text-[#F5F5F0] transition-colors duration-150 hover:bg-white/10"
+              >
+                <span>Try 3D input</span>
+                <kbd className="rounded border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#D4D8D2]">
+                  G
+                </kbd>
+              </a>
             </div>
+
+            <p className="text-xs text-[#71776F]">
+              Self-hostable open-source models · TRELLIS.2, Hunyuan3D 2.1, TripoSR
+            </p>
           </div>
 
           <HeroStudioDock activeSample={activeSample} onSelectSample={setActiveSample} />
