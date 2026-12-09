@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     # Storage
     s3_storage_mode: str = "local"
-    local_storage_dir: str = "../../.local-storage"
+    local_storage_dir: str = ".local-storage"
     s3_endpoint: str = "http://localhost:9000"
     s3_region: str = "us-east-1"
     s3_bucket: str = "meshforge-3d-assets"

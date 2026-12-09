@@ -1,21 +1,21 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from app.core.config import get_settings
+from app.api.internal_routes import router as internal_router
+from app.core.gpu import release_gpu_memory
 
-settings = get_settings()
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    yield
+    release_gpu_memory()
+
 
 app = FastAPI(
     title="MeshForge AI Engine",
-    version="0.1.0",
+    version="0.2.0",
     docs_url=None,
     redoc_url=None,
+    lifespan=lifespan,
 )
 
-
-@app.get("/health")
-async def health() -> dict[str, object]:
-    return {
-        "success": True,
-        "service": "ai-engine",
-        "status": "ok",
-        "mock_enabled": settings.ai_enable_mock_provider,
-    }
+app.include_router(internal_router)
