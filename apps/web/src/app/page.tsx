@@ -1,474 +1,330 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { useState } from "react";
-import {
-  ArrowRight,
-  Box,
-  ChevronDown,
-  Cpu,
-  Download,
-  Image as ImageIcon,
-  Layers,
-  ShieldCheck,
-  Sparkles,
-  Type,
-  Workflow,
-} from "lucide-react";
+import { ArrowRight, Box, ChevronDown } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
-import { Hero3DShowcase } from "@/components/landing/Hero3DShowcase";
-import { QuickCreateSection } from "@/components/landing/QuickCreateSection";
-import { Badge } from "@/components/ui/badge";
+import { HeroStudioDock } from "@/components/landing/HeroStudioDock";
+import { ModelGallery } from "@/components/models/ModelGallery";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { SAMPLE_GLB_ASSETS } from "@/lib/sample-catalog";
+import { SAMPLE_GLB_ASSETS, type SampleAsset } from "@/lib/sample-catalog";
 
-const PIPELINE_STEPS = [
+const WORKFLOW_STEPS = [
   {
-    step: "01",
-    title: "Prompt or Image Input",
+    num: "01",
+    title: "Describe or upload",
     description:
-      "Validate text prompts or PNG/JPG/WEBP uploads with dimension checks, presigned storage, and optional rembg background removal.",
+      "Enter a text description or drop a PNG, JPG, or WEBP reference image with optional background isolation.",
   },
   {
-    step: "02",
-    title: "Queued GPU Dispatch",
+    num: "02",
+    title: "AI generates geometry",
     description:
-      "Requests enter Redis/BullMQ immediately while Socket.IO streams stage updates from isolated GPU worker containers.",
+      "Async GPU workers run TRELLIS.2, Hunyuan3D 2.1, TripoSR, or FLUX.1 [schnell] pipelines via BullMQ.",
   },
   {
-    step: "03",
-    title: "Open-Source 3D Synthesis",
+    num: "03",
+    title: "Preview and refine",
     description:
-      "Route to Microsoft TRELLIS.2, Tencent Hunyuan3D 2.1, TripoSR, or FLUX.1 [schnell] + Image-to-3D pipelines.",
+      "Inspect topology in wireframe mode, switch studio lighting presets, verify bounding dimensions, and iterate.",
   },
   {
-    step: "04",
-    title: "Mesh Optimization & Export",
+    num: "04",
+    title: "Download your model",
     description:
-      "Trimesh, Open3D, and headless Blender validate geometry, normalize scale, preserve PBR maps, render thumbnails, and export GLB.",
+      "Export normalized, watertight-checked GLB assets alongside verified GLTF/OBJ outputs and thumbnails.",
   },
 ];
 
-const TECH_STACK = [
-  { name: "Microsoft TRELLIS.2", detail: "4B O-Voxel flow-matching PBR Image-to-3D (MIT)" },
-  { name: "Hunyuan3D 2.1", detail: "DiT shape + PBR material painting pipeline" },
-  { name: "TripoSR", detail: "MIT-licensed low-VRAM feed-forward 3D reconstruction" },
-  { name: "FLUX.1 [schnell]", detail: "Apache 2.0 text-to-image stage for Text-to-3D" },
-  { name: "Trimesh + Open3D + Blender", detail: "Watertight validation, decimation & GLB export" },
-  { name: "Next.js + R3F + Express + BullMQ", detail: "Real-time Socket.IO studio & async worker queue" },
-];
-
-const PRICING_TIERS = [
+const PRICING_PLANS = [
   {
     name: "Developer",
     price: "\$0",
-    cadence: "Self-Hosted / Local",
-    badge: "Placeholder Beta",
-    features: [
-      "Full Docker & FastAPI AI Engine",
-      "100 starter studio credits",
-      "GLB interactive PBR inspector",
-      "TripoSR & open-source pipelines",
+    period: "Self-Hosted",
+    description: "Run the Next.js studio, Express queue, and FastAPI AI service on your own hardware.",
+    points: [
+      "Full Docker & source access",
+      "100 initial starter credits",
+      "GLB PBR viewer & inspector",
     ],
-    cta: "Start Free",
-    href: "/register",
-    highlighted: false,
+    cta: "Open Workspace",
+    href: "/workspace",
+    primary: false,
   },
   {
     name: "Pro Studio",
     price: "\$29",
-    cadence: "/ month (Placeholder)",
-    badge: "Most Popular",
-    features: [
+    period: "/ month (Beta Placeholder)",
+    description: "Dedicated GPU queue priority for rapid asset prototyping and commercial pipelines.",
+    points: [
       "1,500 monthly generation credits",
-      "Priority GPU queue for TRELLIS.2 4B",
-      "High-res PBR textures & GLTF/OBJ exports",
+      "TRELLIS.2 4B & Hunyuan3D 2.1 PBR",
       "Project folders & version history",
     ],
     cta: "Get Started",
     href: "/register",
-    highlighted: true,
+    primary: true,
   },
   {
-    name: "Enterprise Cluster",
+    name: "Enterprise",
     price: "Custom",
-    cadence: "Dedicated GPU Nodes",
-    badge: "Self-Hosted VPC",
-    features: [
-      "Private VPC deployment & S3/R2 storage",
-      "Isolated model worker scaling",
-      "Custom model checkpoints & audit logs",
-      "Commercial license compliance tooling",
+    period: "Dedicated VPC",
+    description: "Private GPU cluster deployment with S3/R2 storage and custom model isolation.",
+    points: [
+      "Private VPC & HMAC worker security",
+      "Custom checkpoints & rate controls",
+      "License audit compliance",
     ],
-    cta: "Open Workspace",
-    href: "/workspace",
-    highlighted: false,
+    cta: "Read Documentation",
+    href: "/docs",
+    primary: false,
   },
 ];
 
 const FAQS = [
   {
-    q: "Does MeshForge rely on paid third-party 3D generation APIs?",
-    a: "No. Core generation runs through a self-hostable Python FastAPI AI service engineered for open-source models (TRELLIS.2, Hunyuan3D 2.1, TripoSR, TRELLIS-text, and FLUX.1 [schnell]).",
+    q: "Which open-source AI models are supported?",
+    a: "Image-to-3D supports Microsoft TRELLIS.2-4B, Tencent Hunyuan3D 2.1, and TripoSR. Text-to-3D supports native TRELLIS-text checkpoints as well as a composable FLUX.1 [schnell] -> rembg -> Image-to-3D pipeline.",
   },
   {
-    q: "What GPU hardware is needed for real 3D model inference?",
-    a: "TripoSR can run on ~6 GB VRAM, while full PBR generation with Microsoft TRELLIS.2-4B or Tencent Hunyuan3D 2.1 recommends a Linux NVIDIA GPU with 24 GB+ VRAM (RTX 4090 / A10G / A100).",
+    q: "What GPU hardware is needed for self-hosted inference?",
+    a: "TripoSR runs with ~6 GB VRAM, while full PBR generation with TRELLIS.2-4B or Hunyuan3D 2.1 requires a Linux NVIDIA GPU with 16–24+ GB VRAM inside isolated worker containers.",
   },
   {
-    q: "How is Text-to-3D handled when a model only supports Image-to-3D?",
-    a: "Native text-conditioned checkpoints (such as TRELLIS-text) run directly when mounted, while composable Text-to-3D uses a transparent two-stage pipeline (FLUX.1 [schnell] -> rembg -> Image-to-3D) and stores the intermediate reference image.",
+    q: "How are generated meshes processed before download?",
+    a: "Trimesh, Open3D, and optional Blender (bpy) validate mesh integrity, clean degenerate faces, recalculate normals, center and normalize scale, render a 512px PNG thumbnail, and export GLB.",
   },
   {
-    q: "Which export formats are supported?",
-    a: "GLB is our primary PBR format. GLTF and OBJ are offered only when the active post-processing pipeline explicitly produces and verifies those converted artifacts.",
+    q: "Does the platform fake outputs if a model or GPU is unavailable?",
+    a: "No. Live /health checks report exact GPU VRAM and runtime availability per provider; unavailable providers are blocked from queueing unless an explicit development-only mock adapter is enabled.",
   },
 ];
 
 export default function LandingPage() {
+  const [activeSample, setActiveSample] = useState<SampleAsset>(SAMPLE_GLB_ASSETS[0]!);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-[#101110] text-[#F5F5F0]">
       <Navbar variant="marketing" />
 
-      {/* Hero Section */}
-      <section className="border-b border-border/70">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35 }}
-              className="lg:col-span-6 space-y-6"
-            >
-              <Badge variant="default" className="gap-1.5">
-                <Sparkles className="h-3 w-3" />
-                <span>Self-Hostable Open-Source 3D Pipeline</span>
-              </Badge>
-
-              <h1 className="text-4xl font-semibold tracking-tight text-zinc-50 sm:text-5xl lg:text-6xl leading-[1.08]">
-                Turn Your Imagination Into 3D.
-              </h1>
-
-              <p className="max-w-xl text-base text-zinc-400 leading-relaxed">
-                Convert text prompts or single reference photographs into realistic, PBR-textured,
-                mesh-validated GLB assets using open-source inference workers, BullMQ queues,
-                and an interactive WebGL studio.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Button asChild size="lg">
-                  <Link href="/workspace">
-                    Open 3D Studio
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <a href="#create">Try Prompt / Image Input</a>
-                </Button>
-              </div>
-
-              <div className="grid grid-cols-3 gap-4 border-t border-border pt-6 text-xs">
-                <div>
-                  <p className="font-mono text-sm font-semibold text-zinc-100">GLB / GLTF</p>
-                  <p className="mt-0.5 text-zinc-500">Validated PBR output</p>
-                </div>
-                <div>
-                  <p className="font-mono text-sm font-semibold text-zinc-100">Async GPU</p>
-                  <p className="mt-0.5 text-zinc-500">BullMQ + Socket.IO</p>
-                </div>
-                <div>
-                  <p className="font-mono text-sm font-semibold text-zinc-100">Open Weights</p>
-                  <p className="mt-0.5 text-zinc-500">Zero paid 3D API lock-in</p>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.08 }}
-              className="lg:col-span-6"
-            >
-              <Hero3DShowcase />
-            </motion.div>
+      {/* Editorial Hero + Interactive 3D Studio Dock */}
+      <section className="border-b border-[#2B302B]">
+        <div className="mx-auto max-w-[1440px] px-4 pt-12 pb-16 sm:px-6 lg:pt-16 lg:pb-20 space-y-10">
+          <div className="mx-auto max-w-2xl text-center space-y-4">
+            <h1 className="text-3xl font-semibold tracking-tight text-[#F5F5F0] sm:text-5xl leading-[1.08]">
+              From imagination to geometry.
+            </h1>
+            <p className="text-sm sm:text-base text-[#92978F] leading-relaxed">
+              Transform your ideas and photographs into realistic, textured 3D models using AI.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Button asChild size="lg">
+                <Link href="/workspace">
+                  <span>Get Started</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/docs">Documentation</Link>
+              </Button>
+            </div>
           </div>
+
+          <HeroStudioDock activeSample={activeSample} onSelectSample={setActiveSample} />
         </div>
       </section>
 
-      {/* Interactive Prompt & Image Input Section */}
-      <QuickCreateSection />
-
-      {/* Text-to-3D and Image-to-3D Modes */}
-      <section id="modes" className="border-b border-border/70 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-              Generation Modes
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Built for Prompt Synthesis & Single-Image Reconstruction
+      {/* How It Works (#product) */}
+      <section id="product" className="border-b border-[#2B302B] py-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 space-y-8">
+          <div className="max-w-xl space-y-1.5">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#92978F]">
+              Workflow
+            </span>
+            <h2 className="text-2xl font-semibold tracking-tight text-[#F5F5F0]">
+              Built like real 3D production software
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-zinc-900">
-                  <Type className="h-4 w-4 text-emerald-400" />
-                </div>
-                <CardTitle className="mt-3 text-base">Text-to-3D Pipeline</CardTitle>
-                <CardDescription>
-                  Prompt validation, optional prompt enhancement, and native or two-stage
-                  FLUX.1 [schnell] synthesis.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3 text-xs text-zinc-400">
-                <div className="rounded-md border border-border bg-zinc-950 p-3 font-mono text-[11px] text-zinc-300">
-                  &quot;A highly realistic futuristic sports car with metallic black paint, carbon
-                  fibre details, aggressive headlights, realistic wheels and studio lighting.&quot;
-                </div>
-                <ul className="space-y-1.5 text-zinc-400">
-                  <li>• Supports native TRELLIS-text checkpoints when mounted</li>
-                  <li>• Separate transparent Text → Image → 3D strategy</li>
-                  <li>• Stores intermediate 2D reference view for inspection</li>
-                </ul>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-zinc-900">
-                  <ImageIcon className="h-4 w-4 text-emerald-400" />
-                </div>
-                <CardTitle className="mt-3 text-base">Image-to-3D Reconstruction</CardTitle>
-                <CardDescription>
-                  Upload PNG, JPG, JPEG, or WEBP product shots with automated background isolation
-                  and PBR material synthesis.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3 text-xs text-zinc-400">
-                <div className="flex flex-wrap gap-2">
-                  <Badge>TRELLIS.2 4B</Badge>
-                  <Badge>Hunyuan3D 2.1</Badge>
-                  <Badge>TripoSR</Badge>
-                </div>
-                <ul className="space-y-1.5 text-zinc-400">
-                  <li>• Client & server image size, MIME, and dimension validation</li>
-                  <li>• Optional rembg foreground segmentation before inference</li>
-                  <li>• Extensible schema ready for multi-view image reconstruction</li>
-                </ul>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 divide-y divide-[#2B302B] rounded-md border border-[#2B302B] bg-[#171917] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            {WORKFLOW_STEPS.map((step) => (
+              <div key={step.num} className="p-5 space-y-2">
+                <span className="font-mono text-xs text-[#A3E635]">{step.num}</span>
+                <h3 className="text-sm font-medium text-[#F5F5F0]">{step.title}</h3>
+                <p className="text-xs text-[#92978F] leading-relaxed">{step.description}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Example Showcase */}
-      <section id="examples" className="border-b border-border/70 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      {/* Product Showcase / Model Gallery (#explore) */}
+      <section id="explore" className="border-b border-[#2B302B] py-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-                Sample Output Inspector
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                Interactive Sample GLB Assets
+            <div className="space-y-1.5">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#92978F]">
+                Sample Assets
+              </span>
+              <h2 className="text-2xl font-semibold tracking-tight text-[#F5F5F0]">
+                Inspect Real GLB Geometry
               </h2>
             </div>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/workspace">Load in Workspace</Link>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/workspace">Open Full Workspace</Link>
             </Button>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {SAMPLE_GLB_ASSETS.map((sample) => (
-              <Card key={sample.id} className="flex flex-col justify-between">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <Badge variant="outline">{sample.category}</Badge>
-                    <span className="font-mono text-[11px] text-zinc-500">
-                      {sample.polygonsEstimate} tris
-                    </span>
-                  </div>
-                  <CardTitle className="mt-3">{sample.title}</CardTitle>
-                  <CardDescription className="line-clamp-2">
-                    {sample.promptExample}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <p className="text-[11px] text-zinc-400">{sample.pbrSummary}</p>
-                  <div className="flex items-center gap-2">
-                    <Button asChild size="sm" variant="secondary" className="flex-1">
-                      <Link href={`/workspace?sample=${sample.id}`}>Inspect in 3D</Link>
-                    </Button>
-                    <Button asChild size="sm" variant="outline">
-                      <a href={sample.glbUrl} download>
-                        <Download className="h-3.5 w-3.5" />
-                      </a>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          <ModelGallery
+            samples={SAMPLE_GLB_ASSETS}
+            activeId={activeSample.id}
+            onSelect={(sample) => {
+              setActiveSample(sample);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="border-b border-border/70 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-              How It Works
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Asynchronous Pipeline Built for GPU Isolation
-            </h2>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {PIPELINE_STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="rounded-lg border border-border bg-card p-5 space-y-2.5"
-              >
-                <span className="font-mono text-xs text-emerald-400">{item.step}</span>
-                <h3 className="text-sm font-semibold text-zinc-100">{item.title}</h3>
-                <p className="text-xs text-zinc-400 leading-relaxed">{item.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features & Technology */}
-      <section id="technology" className="border-b border-border/70 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5 space-y-4">
-              <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-                Production Engineering
-              </p>
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                Modular Stack Across Web, Queue, and GPU Workers
+      {/* Capabilities, Formats & Use Cases */}
+      <section className="border-b border-[#2B302B] py-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <div className="space-y-3">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#92978F]">
+                Open-Source Stack
+              </span>
+              <h2 className="text-xl font-semibold tracking-tight text-[#F5F5F0]">
+                Isolated GPU workers & clean mesh pipelines
               </h2>
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                Every model runs inside an isolated container or Python 3.11 environment behind a
-                common provider contract—reporting live VRAM readiness and honoring model licenses.
+              <p className="text-xs text-[#92978F] leading-relaxed">
+                Each model environment is container-isolated to prevent CUDA conflicts, backed by
+                BullMQ job orchestration, Socket.IO progress updates, and S3/R2 signed URLs.
               </p>
-              <div className="grid grid-cols-1 gap-3 pt-2 text-xs text-zinc-300">
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                  <span>Private GPU endpoints + HMAC auth + ownership checks</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Workflow className="h-4 w-4 text-emerald-400" />
-                  <span>Redis/BullMQ async workers + Socket.IO room updates</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Layers className="h-4 w-4 text-emerald-400" />
-                  <span>Presigned S3/R2 uploads & separate raw/optimized GLBs</span>
-                </div>
-              </div>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {TECH_STACK.map((tech) => (
-                <div
-                  key={tech.name}
-                  className="rounded-lg border border-border bg-card p-4 flex items-start gap-3"
-                >
-                  <Cpu className="h-4 w-4 text-emerald-400 mt-0.5 shrink-0" />
-                  <div>
-                    <p className="text-xs font-semibold text-zinc-100">{tech.name}</p>
-                    <p className="mt-1 text-xs text-zinc-400">{tech.detail}</p>
-                  </div>
+            <div className="rounded-md border border-[#2B302B] bg-[#171917] p-5 space-y-3">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#92978F]">
+                Supported Formats
+              </p>
+              <dl className="space-y-2.5 text-xs">
+                <div className="flex justify-between border-b border-[#2B302B] pb-2">
+                  <dt className="font-mono text-[#F5F5F0]">GLB</dt>
+                  <dd className="text-[#92978F]">Primary binary PBR output</dd>
                 </div>
-              ))}
+                <div className="flex justify-between border-b border-[#2B302B] pb-2">
+                  <dt className="font-mono text-[#F5F5F0]">GLTF</dt>
+                  <dd className="text-[#92978F]">Verified JSON + buffer export</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="font-mono text-[#F5F5F0]">OBJ</dt>
+                  <dd className="text-[#92978F]">Mesh interchange when enabled</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="rounded-md border border-[#2B302B] bg-[#171917] p-5 space-y-3">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#92978F]">
+                Production Use Cases
+              </p>
+              <ul className="space-y-2 text-xs text-[#92978F]">
+                <li className="flex justify-between border-b border-[#2B302B] pb-2">
+                  <span className="text-[#F5F5F0]">Game Prototyping</span>
+                  <span className="font-mono text-[11px]">Props & concepts</span>
+                </li>
+                <li className="flex justify-between border-b border-[#2B302B] pb-2">
+                  <span className="text-[#F5F5F0]">Industrial Design</span>
+                  <span className="font-mono text-[11px]">Single-photo CAD ref</span>
+                </li>
+                <li className="flex justify-between">
+                  <span className="text-[#F5F5F0]">Web & E-Commerce</span>
+                  <span className="font-mono text-[11px]">Normalized GLB viewers</span>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Pricing */}
-      <section id="pricing" className="border-b border-border/70 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-              Pricing (Initial Preview)
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Predictable Credit Metering or Full Self-Hosting
+      {/* Pricing (#pricing) */}
+      <section id="pricing" className="border-b border-[#2B302B] py-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 space-y-8">
+          <div className="max-w-xl space-y-1.5">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#92978F]">
+              Pricing
+            </span>
+            <h2 className="text-2xl font-semibold tracking-tight text-[#F5F5F0]">
+              Self-host free or scale with managed GPU credits
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {PRICING_TIERS.map((tier) => (
-              <Card
-                key={tier.name}
-                className={tier.highlighted ? "border-emerald-500/50" : undefined}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {PRICING_PLANS.map((plan) => (
+              <div
+                key={plan.name}
+                className={`flex flex-col justify-between rounded-md border bg-[#171917] p-5 ${
+                  plan.primary ? "border-[#A3E635]/50" : "border-[#2B302B]"
+                }`}
               >
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle>{tier.name}</CardTitle>
-                    <Badge variant={tier.highlighted ? "default" : "outline"}>{tier.badge}</Badge>
+                <div className="space-y-3">
+                  <div className="flex items-baseline justify-between">
+                    <h3 className="text-sm font-semibold text-[#F5F5F0]">{plan.name}</h3>
+                    <span className="font-mono text-[11px] text-[#71776F]">{plan.period}</span>
                   </div>
-                  <div className="mt-3 flex items-baseline gap-1.5">
-                    <span className="text-3xl font-semibold text-zinc-50">{tier.price}</span>
-                    <span className="text-xs text-zinc-400">{tier.cadence}</span>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2 text-xs text-zinc-400">
-                    {tier.features.map((feat) => (
-                      <li key={feat}>• {feat}</li>
+                  <p className="font-mono text-2xl font-semibold text-[#F5F5F0]">{plan.price}</p>
+                  <p className="text-xs text-[#92978F] leading-relaxed">{plan.description}</p>
+                  <ul className="space-y-1.5 border-t border-[#2B302B] pt-3 text-xs text-[#92978F]">
+                    {plan.points.map((pt) => (
+                      <li key={pt}>· {pt}</li>
                     ))}
                   </ul>
-                  <Button
-                    asChild
-                    className="w-full"
-                    variant={tier.highlighted ? "default" : "outline"}
-                  >
-                    <Link href={tier.href}>{tier.cta}</Link>
-                  </Button>
-                </CardContent>
-              </Card>
+                </div>
+
+                <Button
+                  asChild
+                  variant={plan.primary ? "default" : "outline"}
+                  className="mt-6 w-full"
+                >
+                  <Link href={plan.href}>{plan.cta}</Link>
+                </Button>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="py-16 sm:py-20">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">FAQ</p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Architecture & Model Questions
-          </h2>
+      <section className="border-b border-[#2B302B] py-16">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 space-y-6">
+          <div className="space-y-1">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#92978F]">
+              FAQ
+            </span>
+            <h2 className="text-2xl font-semibold tracking-tight text-[#F5F5F0]">
+              Technical Questions
+            </h2>
+          </div>
 
-          <div className="mt-8 space-y-3">
+          <div className="divide-y divide-[#2B302B] rounded-md border border-[#2B302B] bg-[#171917]">
             {FAQS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div key={item.q} className="rounded-lg border border-border bg-card">
+                <div key={item.q}>
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-zinc-100 cursor-pointer"
+                    className="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-[#F5F5F0] cursor-pointer"
                   >
                     <span>{item.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 text-zinc-400 transition-transform ${
+                      className={`h-4 w-4 text-[#92978F] transition-transform duration-150 ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="border-t border-border px-4 py-3 text-xs text-zinc-400 leading-relaxed">
+                    <div className="border-t border-[#2B302B] bg-[#101110]/40 px-4 py-3 text-xs text-[#92978F] leading-relaxed">
                       {item.a}
                     </div>
                   )}
@@ -479,23 +335,26 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border bg-zinc-950 py-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <Box className="h-4 w-4 text-emerald-400" />
-            <span className="font-medium text-zinc-200">MeshForge AI</span>
-            <span>· Open-Source Text-to-3D & Image-to-3D Platform</span>
+      {/* Minimal Footer */}
+      <footer className="bg-[#101110] py-8">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
+          <div className="flex items-center gap-2 text-xs text-[#92978F]">
+            <Box className="h-3.5 w-3.5 text-[#A3E635]" />
+            <span className="font-medium text-[#F5F5F0]">MeshForge</span>
+            <span>· Open-Source 3D Generation Platform</span>
           </div>
-          <div className="flex items-center gap-5 text-xs text-zinc-500">
-            <Link href="/workspace" className="hover:text-zinc-200">
-              Studio
+          <div className="flex flex-wrap items-center gap-5 text-xs text-[#71776F]">
+            <Link href="/workspace" className="hover:text-[#F5F5F0]">
+              Workspace
             </Link>
-            <Link href="/dashboard" className="hover:text-zinc-200">
+            <Link href="/dashboard" className="hover:text-[#F5F5F0]">
               Dashboard
             </Link>
-            <Link href="/login" className="hover:text-zinc-200">
-              Sign In
+            <Link href="/docs" className="hover:text-[#F5F5F0]">
+              Documentation
+            </Link>
+            <Link href="/login" className="hover:text-[#F5F5F0]">
+              Login
             </Link>
           </div>
         </div>
