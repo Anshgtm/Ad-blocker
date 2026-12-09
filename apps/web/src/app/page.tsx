@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Hero3DShowcase } from "@/components/landing/Hero3DShowcase";
+import { QuickCreateSection } from "@/components/landing/QuickCreateSection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -161,12 +162,12 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button asChild size="lg">
                   <Link href="/workspace">
-                    Get Started
+                    Open 3D Studio
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline">
-                  <Link href="/dashboard">Open Dashboard</Link>
+                  <a href="#create">Try Prompt / Image Input</a>
                 </Button>
               </div>
 
@@ -197,6 +198,9 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Interactive Prompt & Image Input Section */}
+      <QuickCreateSection />
 
       {/* Text-to-3D and Image-to-3D Modes */}
       <section id="modes" className="border-b border-border/70 py-16 sm:py-20">
