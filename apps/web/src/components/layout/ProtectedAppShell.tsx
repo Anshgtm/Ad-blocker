@@ -53,11 +53,17 @@ export function ProtectedAppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#101110]">
+    <div
+      className={
+        isWorkspaceRoute
+          ? "min-h-screen flex flex-col bg-[#101110] lg:h-screen lg:overflow-hidden"
+          : "min-h-screen flex flex-col bg-[#101110]"
+      }
+    >
       <GenerationSocketBridge enabled={isAuthenticated} />
       <Navbar variant="app" />
       {!isAuthenticated && isWorkspaceRoute && !isLoading && (
-        <div className="border-b border-[#2B302B] bg-[#171917] px-4 py-2 text-xs text-[#92978F]">
+        <div className="shrink-0 border-b border-[#2B302B] bg-[#171917] px-4 py-1.5 text-xs text-[#92978F]">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
             <span>
               Guest Preview — Inspect sample GLBs and prepare prompts or images. Login with the
@@ -69,7 +75,7 @@ export function ProtectedAppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 flex flex-col min-h-0">{children}</main>
     </div>
   );
 }

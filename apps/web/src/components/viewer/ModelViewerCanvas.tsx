@@ -183,8 +183,8 @@ export function ModelViewerCanvas({
               value={cameraPreset}
               onValueChange={(val) => setCameraPreset(val as CameraPreset)}
             >
-              <SelectTrigger className="h-7 w-[104px] text-xs" aria-label="Camera angle">
-                <Camera className="mr-1 h-3 w-3 text-[#92978F]" />
+              <SelectTrigger className="h-7 w-[116px] whitespace-nowrap text-xs" aria-label="Camera angle">
+                <Camera className="mr-1 h-3 w-3 shrink-0 text-[#92978F]" />
                 <SelectValue placeholder="Camera" />
               </SelectTrigger>
               <SelectContent>
@@ -201,8 +201,8 @@ export function ModelViewerCanvas({
               value={lightingPreset}
               onValueChange={(val) => setLightingPreset(val as LightingPreset)}
             >
-              <SelectTrigger className="h-7 w-[106px] text-xs" aria-label="Lighting preset">
-                <Sun className="mr-1 h-3 w-3 text-[#92978F]" />
+              <SelectTrigger className="h-7 w-[118px] whitespace-nowrap text-xs" aria-label="Lighting preset">
+                <Sun className="mr-1 h-3 w-3 shrink-0 text-[#92978F]" />
                 <SelectValue placeholder="Light" />
               </SelectTrigger>
               <SelectContent>
@@ -218,8 +218,8 @@ export function ModelViewerCanvas({
               value={transformMode}
               onValueChange={(val) => setTransformMode(val as TransformGizmoMode)}
             >
-              <SelectTrigger className="h-7 w-[102px] text-xs" aria-label="Transform gizmo">
-                <Move3D className="mr-1 h-3 w-3 text-[#92978F]" />
+              <SelectTrigger className="h-7 w-[118px] whitespace-nowrap text-xs" aria-label="Transform gizmo">
+                <Move3D className="mr-1 h-3 w-3 shrink-0 text-[#92978F]" />
                 <SelectValue placeholder="Gizmo" />
               </SelectTrigger>
               <SelectContent>
@@ -297,7 +297,7 @@ export function ModelViewerCanvas({
         </div>
       )}
 
-      <div className="relative flex-1 min-h-[280px]">
+      <div className="relative flex flex-1 min-h-[320px] flex-col">
         {modelUrl ? (
           <DynamicViewportInner
             modelUrl={modelUrl}

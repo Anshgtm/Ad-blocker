@@ -622,9 +622,9 @@ function WorkspaceContent() {
   );
 
   return (
-    <div className="flex flex-col bg-[#101110] lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden">
+    <div className="flex flex-1 flex-col bg-[#101110] lg:min-h-0 lg:overflow-hidden">
       {/* Desktop & Tablet 3-Panel Studio / Mobile Responsive Stack */}
-      <div className="flex flex-1 flex-col lg:flex-row lg:overflow-hidden">
+      <div className="flex flex-1 flex-col lg:flex-row lg:min-h-0 lg:overflow-hidden">
         {/* Desktop Left Sidebar */}
         <Sidebar
           title="Controls"
@@ -637,7 +637,7 @@ function WorkspaceContent() {
         </Sidebar>
 
         {/* Center 3D Viewport (Dominant across all breakpoints) */}
-        <div className="relative flex flex-1 flex-col min-h-[46vh] lg:min-h-0">
+        <div className="relative flex flex-1 flex-col min-h-0">
           {!leftOpen && (
             <button
               type="button"
@@ -661,7 +661,7 @@ function WorkspaceContent() {
             </button>
           )}
 
-          <div className="flex-1 min-h-[340px]">
+          <div className="h-[48vh] min-h-[380px] flex flex-col lg:h-auto lg:flex-1 lg:min-h-0">
             <ModelViewer
               modelUrl={previewUrl}
               title={previewTitle}

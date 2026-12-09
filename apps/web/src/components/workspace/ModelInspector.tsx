@@ -123,9 +123,9 @@ export function ModelInspector({
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#71776F]">
             Textures & Generation
           </p>
-          <div className="flex justify-between">
-            <span className="text-[#92978F]">Provider</span>
-            <span className="font-mono text-[#F5F5F0] truncate max-w-[145px]">
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-[#92978F] shrink-0">Provider</span>
+            <span className="font-mono text-[#F5F5F0] text-right break-words">
               {generation?.provider ?? providerLabel}
             </span>
           </div>
