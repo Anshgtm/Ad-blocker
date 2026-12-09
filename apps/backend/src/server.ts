@@ -3,6 +3,9 @@ import { createApp } from "./app.js";
 import { connectDatabase, disconnectDatabase } from "./config/db.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
+import { closeGenerationQueue } from "./queues/generationQueue.js";
+import { closeSocketServer, initSocketServer } from "./sockets/index.js";
+import { startGenerationWorker, stopGenerationWorker } from "./workers/generationWorker.js";
 
 async function bootstrap(): Promise<void> {
   try {
@@ -16,13 +19,18 @@ async function bootstrap(): Promise<void> {
 
   const app = createApp();
   const server = http.createServer(app);
+  initSocketServer(server);
+  startGenerationWorker();
 
   server.listen(env.PORT, () => {
-    logger.info({ port: env.PORT, env: env.NODE_ENV }, "Backend HTTP server listening");
+    logger.info({ port: env.PORT, env: env.NODE_ENV }, "Backend HTTP + Socket.IO server listening");
   });
 
   const shutdown = async (signal: string) => {
     logger.info({ signal }, "Shutting down backend server");
+    await stopGenerationWorker();
+    await closeGenerationQueue();
+    await closeSocketServer();
     server.close(async () => {
       await disconnectDatabase();
       process.exit(0);
