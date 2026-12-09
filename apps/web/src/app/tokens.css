@@ -1,0 +1,120 @@
+/* Arc Foundation Tokens & Vengeance Motion Keyframes aligned with MeshForge dark palette */
+:root {
+  color-scheme: dark;
+  --background: #101110;
+  --surface: #171917;
+  --surface-raised: #1C1F1C;
+  --surface-muted: #222622;
+  --foreground: #F5F5F0;
+  --text-secondary: #92978F;
+  --text-muted: #71776F;
+  --border: #2B302B;
+  --border-subtle: #222622;
+  --border-strong: #3E453E;
+  --accent: #A3E635;
+  --accent-strong: #B6F052;
+  --accent-subtle: rgba(163, 230, 53, 0.14);
+  --accent-foreground: #101110;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --info: #38BDF8;
+  --shadow-resting: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-raised: 0 8px 22px rgba(0, 0, 0, 0.28);
+  --shadow-floating: 0 22px 55px rgba(0, 0, 0, 0.42);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --radius-control: 0.625rem;
+  --radius-panel: 0.875rem;
+  --radius-surface: 1rem;
+  --radius-pill: 9999px;
+  --control-height-sm: 2rem;
+  --control-height-md: 2.375rem;
+  --control-height-lg: 2.75rem;
+  --font-display: var(--font-sans, "Inter", ui-sans-serif, system-ui, sans-serif);
+  --font-body: var(--font-sans, "Inter", ui-sans-serif, system-ui, sans-serif);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --tracking-display: -0.03em;
+  --tracking-body: -0.01em;
+  --leading-display: 1.1;
+  --leading-body: 1.45;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-instant: 120ms;
+  --duration-fast: 160ms;
+  --duration-standard: 240ms;
+  --duration-considered: 480ms;
+  --duration-spring: 580ms;
+}
+
+@keyframes border-beam {
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes aurora-bg {
+  from {
+    background-position: 50% 50%, 50% 50%;
+  }
+  to {
+    background-position: 350% 50%, 350% 50%;
+  }
+}
+
+.animate-aurora-bg {
+  animation: aurora-bg 60s linear infinite;
+}
+
+@property --glow-deg {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@keyframes glow-conic-spin {
+  to {
+    --glow-deg: 360deg;
+  }
+}
+
+.glow-conic {
+  border-image: conic-gradient(
+      from var(--glow-deg),
+      var(--glow-color-1),
+      var(--glow-color-2),
+      var(--glow-color-3),
+      var(--glow-color-4),
+      var(--glow-color-5),
+      var(--glow-color-6),
+      var(--glow-color-7),
+      var(--glow-color-8),
+      var(--glow-color-9),
+      var(--glow-color-10)
+    )
+    1;
+  animation: glow-conic-spin var(--glow-animation-duration, 6s) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora-bg,
+  .glow-conic {
+    animation: none !important;
+  }
+}
