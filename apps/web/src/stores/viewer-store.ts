@@ -38,7 +38,7 @@ export const useViewerStore = create<ViewerState>((set) => ({
   showGrid: true,
   autoRotate: false,
   lightingPreset: "studio",
-  backgroundColor: "#0c0c0f",
+  backgroundColor: "#101110",
   cameraPreset: "isometric",
   cameraResetNonce: 0,
   transformMode: "off",

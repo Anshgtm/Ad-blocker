@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Box, Coins, History, LayoutDashboard, LogOut, Sparkles } from "lucide-react";
+import { Box, LogOut, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { authApi } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,7 @@ export function Navbar({ variant = "marketing" }: { variant?: "marketing" | "app
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const { data: meData } = useQuery({
     queryKey: ["auth", "me"],
@@ -33,81 +34,65 @@ export function Navbar({ variant = "marketing" }: { variant?: "marketing" | "app
     }
   };
 
-  const appLinks = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/workspace", label: "Studio", icon: Sparkles },
-    { href: "/history", label: "History", icon: History },
+  const marketingLinks = [
+    { href: "/#product", label: "Product" },
+    { href: "/#explore", label: "Explore" },
+    { href: "/#pricing", label: "Pricing" },
+    { href: "/docs", label: "Documentation" },
   ];
 
+  const appLinks = [
+    { href: "/workspace", label: "Workspace" },
+    { href: "/dashboard", label: "Dashboard" },
+    { href: "/history", label: "History" },
+    { href: "/docs", label: "Docs" },
+  ];
+
+  const navLinks = variant === "marketing" ? marketingLinks : appLinks;
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-zinc-950/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-emerald-500/40 bg-emerald-500/10">
-              <Box className="h-4 w-4 text-emerald-400" />
+    <header className="sticky top-0 z-40 border-b border-[#2B302B] bg-[#101110]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 sm:px-6">
+        <div className="flex items-center gap-8">
+          <Link href="/" className="flex items-center gap-2.5 text-[#F5F5F0]">
+            <div className="flex h-7 w-7 items-center justify-center rounded border border-[#2B302B] bg-[#171917]">
+              <Box className="h-3.5 w-3.5 text-[#A3E635]" />
             </div>
-            <span className="text-sm font-semibold tracking-tight text-zinc-100">
-              MeshForge AI
-            </span>
+            <span className="text-sm font-semibold tracking-tight">MeshForge</span>
           </Link>
 
-          {variant === "marketing" ? (
-            <nav className="hidden md:flex items-center gap-5 text-xs text-zinc-400">
-              <a href="#modes" className="hover:text-zinc-100 transition-colors">
-                Modes
-              </a>
-              <a href="#examples" className="hover:text-zinc-100 transition-colors">
-                Examples
-              </a>
-              <a href="#how-it-works" className="hover:text-zinc-100 transition-colors">
-                Pipeline
-              </a>
-              <a href="#technology" className="hover:text-zinc-100 transition-colors">
-                Technology
-              </a>
-              <a href="#pricing" className="hover:text-zinc-100 transition-colors">
-                Pricing
-              </a>
-              <a href="#faq" className="hover:text-zinc-100 transition-colors">
-                FAQ
-              </a>
-            </nav>
-          ) : (
-            <nav className="flex items-center gap-1">
-              {appLinks.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-                      active
-                        ? "bg-zinc-800 text-zinc-100"
-                        : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          )}
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
+            {navLinks.map((item) => {
+              const isActive =
+                item.href === pathname ||
+                (item.href !== "/" && !item.href.startsWith("/#") && pathname?.startsWith(item.href));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "rounded-md px-3 py-1.5 text-xs font-medium transition-colors duration-150",
+                    isActive
+                      ? "bg-[#1C1F1C] text-[#F5F5F0]"
+                      : "text-[#92978F] hover:text-[#F5F5F0]"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-3">
           {user ? (
             <>
-              <Badge variant="outline" className="hidden sm:inline-flex gap-1.5 py-1">
-                <Coins className="h-3 w-3 text-emerald-400" />
-                <span>{user.credits} credits</span>
-              </Badge>
+              <span className="rounded border border-[#2B302B] bg-[#171917] px-2.5 py-1 font-mono text-[11px] text-[#92978F]">
+                {user.credits} credits
+              </span>
               {variant === "marketing" && (
                 <Button asChild size="sm" variant="secondary">
-                  <Link href="/workspace">Open Studio</Link>
+                  <Link href="/workspace">Open Workspace</Link>
                 </Button>
               )}
               <Button
@@ -115,24 +100,87 @@ export function Navbar({ variant = "marketing" }: { variant?: "marketing" | "app
                 size="sm"
                 variant="ghost"
                 onClick={() => void handleLogout()}
-                className="text-zinc-400 hover:text-zinc-100"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Sign Out</span>
+                <span>Logout</span>
               </Button>
             </>
           ) : (
             <>
-              <Button asChild size="sm" variant="ghost">
-                <Link href="/login">Sign In</Link>
-              </Button>
+              <Link
+                href="/login"
+                className="px-3 py-1.5 text-xs font-medium text-[#92978F] hover:text-[#F5F5F0] transition-colors"
+              >
+                Login
+              </Link>
               <Button asChild size="sm">
-                <Link href="/register">Get Started</Link>
+                <Link href="/workspace">Get Started</Link>
               </Button>
             </>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-label="Toggle navigation menu"
+          className="md:hidden rounded border border-[#2B302B] bg-[#171917] p-1.5 text-[#F5F5F0] cursor-pointer"
+        >
+          {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+        </button>
       </div>
+
+      {mobileOpen && (
+        <div className="border-t border-[#2B302B] bg-[#171917] px-4 py-3 md:hidden space-y-2">
+          <div className="flex flex-col gap-1">
+            {navLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="rounded px-2.5 py-2 text-xs font-medium text-[#92978F] hover:bg-[#222622] hover:text-[#F5F5F0]"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 border-t border-[#2B302B] pt-3">
+            {user ? (
+              <>
+                <Button asChild size="sm" variant="secondary" className="flex-1">
+                  <Link href="/workspace" onClick={() => setMobileOpen(false)}>
+                    Workspace
+                  </Link>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    void handleLogout();
+                  }}
+                >
+                  Logout
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button asChild size="sm" variant="outline" className="flex-1">
+                  <Link href="/login" onClick={() => setMobileOpen(false)}>
+                    Login
+                  </Link>
+                </Button>
+                <Button asChild size="sm" className="flex-1">
+                  <Link href="/workspace" onClick={() => setMobileOpen(false)}>
+                    Get Started
+                  </Link>
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

@@ -12,6 +12,9 @@ interface WorkspaceState {
   quality: GenerationQuality;
   outputFormat: ModelFormat;
   removeBackground: boolean;
+  draftPrompt: string;
+  draftImageFile: File | null;
+  draftImagePreviewUrl: string | null;
   activeGenerationId: string | null;
   previewUrl: string | null;
   previewTitle: string;
@@ -21,6 +24,8 @@ interface WorkspaceState {
   setQuality: (quality: GenerationQuality) => void;
   setOutputFormat: (format: ModelFormat) => void;
   setRemoveBackground: (value: boolean) => void;
+  setDraftPrompt: (prompt: string) => void;
+  setDraftImage: (file: File | null, previewUrl: string | null) => void;
   setActiveGenerationId: (id: string | null) => void;
   setPreviewModel: (opts: { url: string | null; title: string; isSample: boolean }) => void;
 }
@@ -31,10 +36,14 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   quality: "standard",
   outputFormat: "glb",
   removeBackground: true,
+  draftPrompt:
+    "A highly realistic futuristic sports car with metallic black paint, carbon fibre details, aggressive headlights, realistic wheels and studio lighting.",
+  draftImageFile: null,
+  draftImagePreviewUrl: null,
   activeGenerationId: null,
-  previewUrl: null,
-  previewTitle: "Empty Viewport",
-  previewIsSample: false,
+  previewUrl: "/samples/cyber-coupe-concept.glb",
+  previewTitle: "Futuristic Sports Coupe Concept",
+  previewIsSample: true,
   setMode: (mode) =>
     set({
       mode,
@@ -44,6 +53,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   setQuality: (quality) => set({ quality }),
   setOutputFormat: (outputFormat) => set({ outputFormat }),
   setRemoveBackground: (removeBackground) => set({ removeBackground }),
+  setDraftPrompt: (draftPrompt) => set({ draftPrompt }),
+  setDraftImage: (draftImageFile, draftImagePreviewUrl) =>
+    set({ draftImageFile, draftImagePreviewUrl }),
   setActiveGenerationId: (activeGenerationId) => set({ activeGenerationId }),
   setPreviewModel: ({ url, title, isSample }) =>
     set({ previewUrl: url, previewTitle: title, previewIsSample: isSample }),

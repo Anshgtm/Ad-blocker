@@ -148,6 +148,9 @@ function WorkspaceContent() {
     quality,
     outputFormat,
     removeBackground,
+    draftPrompt,
+    draftImageFile,
+    draftImagePreviewUrl,
     activeGenerationId,
     previewUrl,
     previewTitle,
@@ -157,24 +160,38 @@ function WorkspaceContent() {
     setQuality,
     setOutputFormat,
     setRemoveBackground,
+    setDraftPrompt,
+    setDraftImage,
     setActiveGenerationId,
     setPreviewModel,
   } = useWorkspaceStore();
 
   const { liveMetrics } = useViewerStore();
 
-  const [prompt, setPrompt] = useState(
-    "A highly realistic futuristic sports car with metallic black paint, carbon fibre details, aggressive headlights, realistic wheels and studio lighting."
-  );
+  const [prompt, setPrompt] = useState(draftPrompt);
   const [projectId, setProjectId] = useState<string>("none");
   const [uploadedObjectKey, setUploadedObjectKey] = useState<string | null>(null);
-  const [uploadedLocalPreview, setUploadedLocalPreview] = useState<string | null>(null);
+  const [uploadedLocalPreview, setUploadedLocalPreview] = useState<string | null>(
+    draftImagePreviewUrl
+  );
   const [imageDimensions, setImageDimensions] = useState<{ width: number; height: number } | null>(
     null
   );
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDraftPrompt(prompt);
+  }, [prompt, setDraftPrompt]);
+
+  useEffect(() => {
+    if (draftImageFile && !imageDimensions) {
+      void readImageDimensions(draftImageFile)
+        .then((dims) => setImageDimensions(dims))
+        .catch(() => undefined);
+    }
+  }, [draftImageFile, imageDimensions]);
 
   // Sync URL query params (?sample=... or ?generationId=...)
   useEffect(() => {
@@ -191,15 +208,26 @@ function WorkspaceContent() {
     }
   }, [searchParams, setActiveGenerationId, setPreviewModel]);
 
+  const { data: meData } = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: () => import("@/lib/api-client").then((m) => m.authApi.me()),
+    retry: false,
+  });
+  const isAuthenticated = Boolean(meData?.user);
+
   const { data: providersData } = useQuery({
     queryKey: ["providers"],
     queryFn: () => providersApi.list(),
+    enabled: isAuthenticated,
     staleTime: 20_000,
+    retry: false,
   });
 
   const { data: projectsData } = useQuery({
     queryKey: ["projects"],
     queryFn: () => projectsApi.list(),
+    enabled: isAuthenticated,
+    retry: false,
   });
 
   const { data: activeGenData } = useQuery({
@@ -288,8 +316,18 @@ function WorkspaceContent() {
         return;
       }
 
+      const preview = URL.createObjectURL(file);
       setImageDimensions(dims);
-      setUploadedLocalPreview(URL.createObjectURL(file));
+      setUploadedLocalPreview(preview);
+      setDraftImage(file, preview);
+
+      if (!isAuthenticated) {
+        setUploadError(
+          "Image validated locally. Sign in (with backend running) to upload for GPU generation."
+        );
+        return;
+      }
+
       setIsUploading(true);
       const uploaded = await uploadsApi.uploadFile(file, dims.width, dims.height);
       setUploadedObjectKey(uploaded.objectKey);
@@ -299,7 +337,7 @@ function WorkspaceContent() {
     } finally {
       setIsUploading(false);
     }
-  }, []);
+  }, [isAuthenticated, setDraftImage]);
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -475,6 +513,7 @@ function WorkspaceContent() {
                         setUploadedLocalPreview(null);
                         setUploadedObjectKey(null);
                         setImageDimensions(null);
+                        setDraftImage(null, null);
                       }}
                       className="h-7 px-2 text-xs text-zinc-400"
                     >

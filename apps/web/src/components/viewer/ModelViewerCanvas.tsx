@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Box,
   Camera,
@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
   Sun,
 } from "lucide-react";
+import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -24,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   useViewerStore,
   type CameraPreset,
@@ -36,26 +38,27 @@ const DynamicViewportInner = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-zinc-950/90 text-xs text-muted-foreground">
-        Initializing 3D WebGL viewport...
+      <div className="flex h-full w-full items-center justify-center bg-[#101110] text-xs text-[#92978F]">
+        Initializing WebGL viewport...
       </div>
     ),
   }
 );
 
 const BACKGROUND_PRESETS = [
-  { label: "Charcoal", color: "#0c0c0f" },
-  { label: "Obsidian", color: "#050507" },
-  { label: "Slate", color: "#18181b" },
-  { label: "Studio Grey", color: "#27272a" },
-  { label: "Light", color: "#e4e4e7" },
+  { label: "Obsidian (#101110)", color: "#101110" },
+  { label: "Charcoal (#171917)", color: "#171917" },
+  { label: "Graphite (#222622)", color: "#222622" },
+  { label: "Light Studio (#E8EAE6)", color: "#e8eae6" },
 ];
 
-interface ModelViewerCanvasProps {
+export interface ModelViewerProps {
   modelUrl: string | null;
   title?: string;
   isSample?: boolean;
   compact?: boolean;
+  emptyTitle?: string;
+  emptyDescription?: string;
   statusOverlay?: {
     title: string;
     subtitle: string;
@@ -68,12 +71,21 @@ export function ModelViewerCanvas({
   title,
   isSample = false,
   compact = false,
+  emptyTitle = "No 3D model loaded",
+  emptyDescription = "Enter a prompt or upload an image in the generation panel, or load a sample GLB asset.",
   statusOverlay = null,
-}: ModelViewerCanvasProps) {
+}: ModelViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isLoadingModel, setIsLoadingModel] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!modelUrl) {
+      setIsLoadingModel(false);
+      setLoadError(null);
+    }
+  }, [modelUrl]);
 
   const {
     wireframe,
@@ -110,64 +122,69 @@ export function ModelViewerCanvas({
   return (
     <div
       ref={containerRef}
-      className="relative flex h-full w-full flex-col overflow-hidden rounded-lg border border-border bg-[#0c0c0f]"
+      className="relative flex h-full w-full flex-col overflow-hidden bg-[#101110]"
     >
-      {/* Top Viewport Overlay Bar */}
       {!compact && (
-        <div className="z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-zinc-950/85 px-3 py-2 backdrop-blur-xs">
-          <div className="flex items-center gap-2">
-            <Box className="h-4 w-4 text-emerald-400" />
-            <span className="text-xs font-medium text-zinc-200 truncate max-w-[220px]">
-              {title || "3D Viewport"}
+        <div className="z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#2B302B] bg-[#171917] px-3 py-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Box className="h-3.5 w-3.5 text-[#A3E635] shrink-0" />
+            <span className="text-xs font-medium text-[#F5F5F0] truncate max-w-[200px]">
+              {title || "Viewport"}
             </span>
             {isSample && (
-              <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
-                Sample GLB Preview
+              <span className="rounded border border-[#2B302B] bg-[#1C1F1C] px-1.5 py-0.5 font-mono text-[10px] text-[#92978F]">
+                Sample GLB
               </span>
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <Button
-              type="button"
-              size="sm"
-              variant={wireframe ? "default" : "outline"}
-              onClick={() => setWireframe(!wireframe)}
-              title="Toggle Wireframe"
-              className="h-7 px-2 text-xs"
-            >
-              <Eye className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Wireframe</span>
-            </Button>
+            <Tooltip label="Wireframe overlay">
+              <Button
+                type="button"
+                size="sm"
+                variant={wireframe ? "default" : "outline"}
+                onClick={() => setWireframe(!wireframe)}
+                aria-label="Toggle Wireframe"
+                className="h-7 px-2 text-xs"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Wireframe</span>
+              </Button>
+            </Tooltip>
 
-            <Button
-              type="button"
-              size="sm"
-              variant={showGrid ? "secondary" : "outline"}
-              onClick={() => setShowGrid(!showGrid)}
-              title="Toggle Ground Grid"
-              className="h-7 px-2 text-xs"
-            >
-              <Grid3X3 className="h-3.5 w-3.5" />
-            </Button>
+            <Tooltip label="Toggle ground grid">
+              <Button
+                type="button"
+                size="sm"
+                variant={showGrid ? "secondary" : "outline"}
+                onClick={() => setShowGrid(!showGrid)}
+                aria-label="Toggle Grid"
+                className="h-7 px-2 text-xs"
+              >
+                <Grid3X3 className="h-3.5 w-3.5" />
+              </Button>
+            </Tooltip>
 
-            <Button
-              type="button"
-              size="sm"
-              variant={autoRotate ? "secondary" : "outline"}
-              onClick={() => setAutoRotate(!autoRotate)}
-              title="Toggle Auto-Rotate"
-              className="h-7 px-2 text-xs"
-            >
-              <RotateCw className="h-3.5 w-3.5" />
-            </Button>
+            <Tooltip label="Auto-rotate">
+              <Button
+                type="button"
+                size="sm"
+                variant={autoRotate ? "secondary" : "outline"}
+                onClick={() => setAutoRotate(!autoRotate)}
+                aria-label="Toggle Auto-Rotate"
+                className="h-7 px-2 text-xs"
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+              </Button>
+            </Tooltip>
 
             <Select
               value={cameraPreset}
               onValueChange={(val) => setCameraPreset(val as CameraPreset)}
             >
-              <SelectTrigger className="h-7 w-[108px] text-xs">
-                <Camera className="mr-1 h-3 w-3 text-zinc-400" />
+              <SelectTrigger className="h-7 w-[104px] text-xs" aria-label="Camera angle">
+                <Camera className="mr-1 h-3 w-3 text-[#92978F]" />
                 <SelectValue placeholder="Camera" />
               </SelectTrigger>
               <SelectContent>
@@ -184,8 +201,8 @@ export function ModelViewerCanvas({
               value={lightingPreset}
               onValueChange={(val) => setLightingPreset(val as LightingPreset)}
             >
-              <SelectTrigger className="h-7 w-[112px] text-xs">
-                <Sun className="mr-1 h-3 w-3 text-zinc-400" />
+              <SelectTrigger className="h-7 w-[106px] text-xs" aria-label="Lighting preset">
+                <Sun className="mr-1 h-3 w-3 text-[#92978F]" />
                 <SelectValue placeholder="Light" />
               </SelectTrigger>
               <SelectContent>
@@ -201,8 +218,8 @@ export function ModelViewerCanvas({
               value={transformMode}
               onValueChange={(val) => setTransformMode(val as TransformGizmoMode)}
             >
-              <SelectTrigger className="h-7 w-[104px] text-xs">
-                <Move3D className="mr-1 h-3 w-3 text-zinc-400" />
+              <SelectTrigger className="h-7 w-[102px] text-xs" aria-label="Transform gizmo">
+                <Move3D className="mr-1 h-3 w-3 text-[#92978F]" />
                 <SelectValue placeholder="Gizmo" />
               </SelectTrigger>
               <SelectContent>
@@ -213,69 +230,74 @@ export function ModelViewerCanvas({
               </SelectContent>
             </Select>
 
-            <div className="flex items-center gap-1 rounded-md border border-border bg-zinc-950 px-1.5 py-0.5">
-              <Palette className="h-3 w-3 text-zinc-400" />
+            <div className="hidden xl:flex items-center gap-1 rounded-md border border-[#2B302B] bg-[#101110] px-1.5 py-0.5">
+              <Palette className="h-3 w-3 text-[#92978F]" />
               {BACKGROUND_PRESETS.map((preset) => (
                 <button
                   key={preset.color}
                   type="button"
                   onClick={() => setBackgroundColor(preset.color)}
                   title={preset.label}
-                  className="h-3.5 w-3.5 rounded-xs border border-zinc-600 cursor-pointer"
+                  className="h-3.5 w-3.5 rounded-xs border border-[#2B302B] cursor-pointer"
                   style={{ backgroundColor: preset.color }}
                 />
               ))}
               <input
                 type="color"
-                aria-label="Custom background color"
+                aria-label="Custom viewport background color"
                 value={backgroundColor}
                 onChange={(e) => setBackgroundColor(e.target.value)}
                 className="h-4 w-4 cursor-pointer border-0 bg-transparent p-0"
               />
             </div>
 
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={triggerCameraReset}
-              title="Reset Camera"
-              className="h-7 px-2 text-xs"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </Button>
+            <Tooltip label="Reset camera">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={triggerCameraReset}
+                aria-label="Reset Camera"
+                className="h-7 px-2 text-xs"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </Button>
+            </Tooltip>
 
-            <Button
-              type="button"
-              size="sm"
-              variant={showLeva ? "secondary" : "outline"}
-              onClick={() => setShowLeva(!showLeva)}
-              title="Toggle Debug Controls (Leva)"
-              className="h-7 px-2 text-xs"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-            </Button>
+            <Tooltip label="Debug panel">
+              <Button
+                type="button"
+                size="sm"
+                variant={showLeva ? "secondary" : "outline"}
+                onClick={() => setShowLeva(!showLeva)}
+                aria-label="Toggle Debug Controls"
+                className="h-7 px-2 text-xs"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+              </Button>
+            </Tooltip>
 
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => void toggleFullscreen()}
-              title="Fullscreen"
-              className="h-7 px-2 text-xs"
-            >
-              {isFullscreen ? (
-                <Minimize2 className="h-3.5 w-3.5" />
-              ) : (
-                <Maximize2 className="h-3.5 w-3.5" />
-              )}
-            </Button>
+            <Tooltip label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void toggleFullscreen()}
+                aria-label="Toggle Fullscreen"
+                className="h-7 px-2 text-xs"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="h-3.5 w-3.5" />
+                ) : (
+                  <Maximize2 className="h-3.5 w-3.5" />
+                )}
+              </Button>
+            </Tooltip>
           </div>
         </div>
       )}
 
-      {/* Main 3D Stage */}
-      <div className="relative flex-1 min-h-[340px]">
+      <div className="relative flex-1 min-h-[280px]">
         {modelUrl ? (
           <DynamicViewportInner
             modelUrl={modelUrl}
@@ -284,49 +306,39 @@ export function ModelViewerCanvas({
             onErrorChange={setLoadError}
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-zinc-900/90">
-              <Box className="h-5 w-5 text-emerald-400" />
-            </div>
-            <p className="mt-4 text-sm font-medium text-zinc-200">
-              Ready for 3D Generation
-            </p>
-            <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-              Enter a prompt or upload an image on the left to generate a textured PBR mesh, or inspect a sample GLB from the studio bar.
-            </p>
+          <div className="flex h-full w-full items-center justify-center p-6">
+            <EmptyState
+              title={emptyTitle}
+              description={emptyDescription}
+              className="border-0 bg-transparent"
+            />
           </div>
         )}
 
-        {/* Loading Model Indicator */}
         {(isLoadingModel || statusOverlay) && (
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-zinc-950/75 backdrop-blur-xs">
-            <div className="flex flex-col items-center rounded-lg border border-border bg-card px-6 py-4 text-center shadow-lg">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
-              <p className="mt-3 text-xs font-medium text-zinc-100">
-                {statusOverlay ? statusOverlay.title : "Loading 3D geometry & PBR materials..."}
-              </p>
-              {statusOverlay?.subtitle && (
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  {statusOverlay.subtitle}
-                </p>
-              )}
-            </div>
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#101110]/75">
+            <LoadingState
+              label={statusOverlay ? statusOverlay.title : "Loading 3D geometry"}
+              sublabel={statusOverlay?.subtitle || "Parsing GLB buffers & PBR materials"}
+              className="bg-[#171917] px-6 py-4 shadow-md"
+            />
           </div>
         )}
 
-        {/* Malformed Model Error */}
         {loadError && (
-          <div className="absolute bottom-4 left-4 right-4 z-20 rounded-md border border-red-500/30 bg-red-950/90 px-4 py-3 text-xs text-red-200">
-            Unable to parse 3D asset: {loadError}
+          <div className="absolute bottom-4 left-4 right-4 z-20">
+            <ErrorState title="3D Parse Error" message={loadError} />
           </div>
         )}
 
-        {!compact && modelUrl && (
-          <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded border border-border/80 bg-zinc-950/80 px-2.5 py-1 text-[11px] text-zinc-400">
-            Left-drag: Orbit · Right-drag: Pan · Scroll: Zoom
+        {!compact && modelUrl && !isLoadingModel && (
+          <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded border border-[#2B302B] bg-[#171917]/90 px-2.5 py-1 font-mono text-[10px] text-[#92978F]">
+            LMB: Orbit · RMB: Pan · Wheel: Zoom
           </div>
         )}
       </div>
     </div>
   );
 }
+
+export const ModelViewer = ModelViewerCanvas;

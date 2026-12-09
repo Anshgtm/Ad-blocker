@@ -67,13 +67,21 @@ function LoadedGltfAsset({
   const originalWireframeRef = useRef<Map<THREE.Material, boolean>>(new Map());
   const objectRef = useRef<THREE.Group>(null);
 
+  // Store callbacks in refs so the GLTF fetch effect ONLY re-runs when `url` changes.
+  const onLoadedRef = useRef(onLoaded);
+  const onLoadingChangeRef = useRef(onLoadingChange);
+  const onErrorRef = useRef(onError);
+  onLoadedRef.current = onLoaded;
+  onLoadingChangeRef.current = onLoadingChange;
+  onErrorRef.current = onError;
+
   useEffect(() => {
     let cancelled = false;
     let loadedRoot: THREE.Group | null = null;
     const loader = new GLTFLoader();
 
-    onLoadingChange(true);
-    onError(null);
+    onLoadingChangeRef.current(true);
+    onErrorRef.current(null);
 
     loader.load(
       url,
@@ -134,7 +142,7 @@ function LoadedGltfAsset({
         originalWireframeRef.current = origMap;
         loadedRoot = root;
         setSceneGroup(root);
-        onLoaded({
+        onLoadedRef.current({
           polygonCount: triangles,
           vertexCount: vertices,
           dimensions: [
@@ -143,14 +151,14 @@ function LoadedGltfAsset({
             Number(size.z.toFixed(3)),
           ],
         });
-        onLoadingChange(false);
+        onLoadingChangeRef.current(false);
       },
       undefined,
       (err) => {
         if (cancelled) return;
         const message = err instanceof Error ? err.message : "Failed to load 3D model file";
-        onError(message);
-        onLoadingChange(false);
+        onErrorRef.current(message);
+        onLoadingChangeRef.current(false);
       }
     );
 
@@ -161,7 +169,7 @@ function LoadedGltfAsset({
       }
       setSceneGroup(null);
     };
-  }, [url, onError, onLoaded, onLoadingChange]);
+  }, [url]);
 
   useEffect(() => {
     if (!sceneGroup) return;
@@ -209,11 +217,13 @@ function CameraRig({
   resetNonce,
   autoRotate,
   controlsEnabled,
+  enableZoom,
 }: {
   preset: CameraPreset;
   resetNonce: number;
   autoRotate: boolean;
   controlsEnabled: boolean;
+  enableZoom: boolean;
 }) {
   const { camera } = useThree();
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
@@ -222,7 +232,7 @@ function CameraRig({
     const targetPos = CAMERA_DIRECTIONS[preset] ?? CAMERA_DIRECTIONS.isometric;
     camera.position.set(...targetPos);
     if (controlsRef.current) {
-      controlsRef.current.target.set(0, 0.85, 0);
+      controlsRef.current.target.set(0, 0.75, 0);
       controlsRef.current.update();
     }
   }, [camera, preset, resetNonce]);
@@ -238,13 +248,14 @@ function CameraRig({
       ref={controlsRef}
       makeDefault
       enabled={controlsEnabled}
+      enableZoom={enableZoom}
       enableDamping
       dampingFactor={0.08}
       autoRotate={autoRotate}
       autoRotateSpeed={1.2}
       minDistance={1.1}
       maxDistance={12}
-      target={[0, 0.85, 0]}
+      target={[0, 0.75, 0]}
     />
   );
 }
@@ -327,8 +338,11 @@ function LightingRig({
         intensity={palette.fillIntensity * intensityMultiplier}
         color={palette.fillColor}
       />
-      {/* Procedural offline Environment using Lightformers (avoids remote HDR network dependency) */}
-      <Environment resolution={256} frames={1} environmentIntensity={palette.envIntensity * intensityMultiplier}>
+      <Environment
+        resolution={128}
+        frames={1}
+        environmentIntensity={palette.envIntensity * intensityMultiplier}
+      >
         <Lightformer
           form="rect"
           intensity={2.2}
@@ -358,6 +372,38 @@ function LightingRig({
   );
 }
 
+function LevaDebugBridge({
+  onChangeValues,
+}: {
+  onChangeValues: (exposure: number, lightIntensity: number) => void;
+}) {
+  const { wireframe, showGrid, autoRotate, setWireframe, setShowGrid, setAutoRotate } =
+    useViewerStore();
+
+  const controls = useControls("Scene Debug", {
+    exposure: { value: 1.05, min: 0.4, max: 2.0, step: 0.05 },
+    lightIntensity: { value: 1.0, min: 0.2, max: 2.5, step: 0.1 },
+    wireframeOverlay: {
+      value: wireframe,
+      onChange: (val: boolean) => setWireframe(val),
+    },
+    stageGrid: {
+      value: showGrid,
+      onChange: (val: boolean) => setShowGrid(val),
+    },
+    autoSpin: {
+      value: autoRotate,
+      onChange: (val: boolean) => setAutoRotate(val),
+    },
+  });
+
+  useEffect(() => {
+    onChangeValues(controls.exposure, controls.lightIntensity);
+  }, [controls.exposure, controls.lightIntensity, onChangeValues]);
+
+  return null;
+}
+
 export interface ModelViewportInnerProps {
   modelUrl: string;
   onLoadingStateChange?: (loading: boolean) => void;
@@ -381,38 +427,29 @@ export function ModelViewportInner({
     cameraResetNonce,
     transformMode,
     showLeva,
-    setWireframe,
-    setShowGrid,
-    setAutoRotate,
     setLiveMetrics,
   } = useViewerStore();
 
   const [isDraggingGizmo, setIsDraggingGizmo] = useState(false);
+  const [exposure, setExposure] = useState(1.05);
+  const [lightIntensity, setLightIntensity] = useState(1.0);
 
-  const debugControls = useControls(
-    "Scene Debug",
-    {
-      exposure: { value: 1.0, min: 0.4, max: 2.0, step: 0.05 },
-      lightIntensity: { value: 1.0, min: 0.2, max: 2.5, step: 0.1 },
-      wireframeOverlay: {
-        value: wireframe,
-        onChange: (val: boolean) => setWireframe(val),
-      },
-      stageGrid: {
-        value: showGrid,
-        onChange: (val: boolean) => setShowGrid(val),
-      },
-      autoSpin: {
-        value: autoRotate,
-        onChange: (val: boolean) => setAutoRotate(val),
-      },
+  const handleDebugChange = useMemo(
+    () => (exp: number, light: number) => {
+      setExposure(exp);
+      setLightIntensity(light);
     },
-    { collapsed: false }
+    []
   );
 
   return (
     <div className="relative h-full w-full">
-      <Leva hidden={!showLeva || compact} collapsed={false} />
+      {showLeva && !compact && (
+        <>
+          <Leva collapsed={false} />
+          <LevaDebugBridge onChangeValues={handleDebugChange} />
+        </>
+      )}
       <Canvas
         shadows
         dpr={[1, 2]}
@@ -420,13 +457,13 @@ export function ModelViewportInner({
         gl={{
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: showLeva ? debugControls.exposure : 1.05,
+          toneMappingExposure: showLeva && !compact ? exposure : 1.05,
         }}
       >
         <color attach="background" args={[backgroundColor]} />
         <LightingRig
           preset={lightingPreset}
-          intensityMultiplier={showLeva ? debugControls.lightIntensity : 1.0}
+          intensityMultiplier={showLeva && !compact ? lightIntensity : 1.0}
         />
 
         {showGrid && (
@@ -449,7 +486,7 @@ export function ModelViewportInner({
           wireframe={wireframe}
           transformMode={compact ? "off" : transformMode}
           onDraggingChange={setIsDraggingGizmo}
-          onLoaded={(metrics) => setLiveMetrics(metrics)}
+          onLoaded={setLiveMetrics}
           onLoadingChange={(loading) => onLoadingStateChange?.(loading)}
           onError={(err) => onErrorChange?.(err)}
         />
@@ -459,6 +496,7 @@ export function ModelViewportInner({
           resetNonce={cameraResetNonce}
           autoRotate={autoRotate}
           controlsEnabled={!isDraggingGizmo}
+          enableZoom={!compact}
         />
       </Canvas>
     </div>

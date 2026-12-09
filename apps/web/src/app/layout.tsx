@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/components/providers/AppProviders";
+import { ToastViewport } from "@/components/ui/toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MeshForge AI — Turn Your Imagination Into 3D",
+  title: "MeshForge — From Imagination to Geometry",
   description:
-    "Self-hostable open-source AI Text-to-3D and Image-to-3D generation studio with interactive PBR GLB/GLTF inspection.",
+    "Transform your ideas and photographs into realistic, textured 3D models using open-source AI.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-background text-foreground font-sans selection:bg-emerald-500/20 selection:text-emerald-200">
-        <AppProviders>{children}</AppProviders>
+      <body className="min-h-screen bg-[#101110] text-[#F5F5F0] font-sans selection:bg-[#A3E635]/20 selection:text-[#F5F5F0]">
+        <AppProviders>
+          {children}
+          <ToastViewport />
+        </AppProviders>
       </body>
     </html>
   );
