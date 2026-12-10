@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Box, Download } from "lucide-react";
 import type { SampleAsset } from "@/lib/sample-catalog";
+import { AnimatedCounter } from "@/components/arc/AnimatedCounter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -17,16 +18,19 @@ export function ModelCard({
 }) {
   return (
     <div
-      className={`flex flex-col justify-between rounded-md border bg-[#171917] p-4 transition-colors duration-150 ${
-        active ? "border-[#A3E635]/60" : "border-[#2B302B] hover:border-[#3c433c]"
+      className={`flex flex-col justify-between rounded-xl border bg-[#121214] p-4 transition-colors duration-150 ${
+        active ? "border-[#F97316]/60" : "border-white/10 hover:border-white/25"
       }`}
     >
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <Badge variant="outline">{sample.category}</Badge>
-          <span className="font-mono text-[11px] text-[#71776F]">
-            {sample.polygonsEstimate.toLocaleString()} tris
-          </span>
+          <AnimatedCounter
+            value={sample.polygonsEstimate}
+            suffix=" tris"
+            animateOnView
+            className="!text-[11px] !font-mono !text-[#71776F]"
+          />
         </div>
         <h3 className="text-sm font-medium text-[#F5F5F0]">{sample.title}</h3>
         <p className="text-xs text-[#92978F] line-clamp-2 leading-relaxed">
@@ -36,7 +40,7 @@ export function ModelCard({
 
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#2B302B] pt-3">
         <span className="font-mono text-[10px] text-[#71776F] truncate">
-          {sample.supportedFormats.join(" / ").toUpperCase()}
+          {sample.supportedFormats.join(" / ").toUpperCase()} · SAMPLE GLB
         </span>
         <div className="flex items-center gap-1.5">
           {onPreview ? (

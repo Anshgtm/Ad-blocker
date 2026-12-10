@@ -2,21 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  ArrowRight,
-  Box,
-  Eye,
-  Image as ImageIcon,
-  Layers,
-  RotateCw,
-  Sparkles,
-  Type,
-} from "lucide-react";
+import { ArrowRight, Box, Eye, Layers, RotateCw, Sparkles } from "lucide-react";
 import type { AiProviderId, GenerationQuality, GenerationType } from "@platform/shared-types";
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_IMAGE_UPLOAD_BYTES,
 } from "@platform/shared-validation";
+import { AnimatedCounter } from "@/components/arc/AnimatedCounter";
+import { SegmentedControl } from "@/components/arc/SegmentedControl";
+import { TextShimmer } from "@/components/arc/TextShimmer";
+import { BorderBeam } from "@/components/vengeance/BorderBeam";
 import { ModelViewer } from "@/components/viewer/ModelViewerCanvas";
 import { ImageUploader } from "@/components/workspace/ImageUploader";
 import { PromptEditor } from "@/components/workspace/PromptEditor";
@@ -92,60 +87,40 @@ export function HeroStudioDock({
   return (
     <div
       id="studio-dock"
-      className="mx-auto w-full max-w-6xl overflow-hidden rounded-t-xl border border-b-0 border-white/15 bg-[#121413]/95 shadow-[0_-24px_90px_-24px_rgba(20,184,166,0.28)]"
+      className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-xl border border-white/10 bg-[#121214]/95 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.85)]"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* App Window Left Sidebar (matches Tidewater rail style) */}
-        <aside className="border-b border-[#2B302B] bg-[#141715] p-3.5 lg:col-span-3 lg:border-b-0 lg:border-r flex flex-col justify-between gap-4">
+      <BorderBeam duration={14} size={220} colorFrom="#F97316" colorTo="#FFFFFF" />
+
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
+        <aside className="border-b border-white/10 bg-[#121214] p-3.5 lg:col-span-3 lg:border-b-0 lg:border-r flex flex-col justify-between gap-4">
           <div className="space-y-4">
-            <div className="flex items-center justify-between px-1.5 py-1">
-              <div className="flex items-center gap-2 text-xs font-medium text-[#F5F5F0]">
-                <Box className="h-3.5 w-3.5 text-[#A3E635]" />
+            <div className="flex items-center justify-between px-1 py-1">
+              <div className="flex items-center gap-2 text-xs font-medium text-white">
+                <Box className="h-3.5 w-3.5 text-[#F97316]" />
                 <span>MeshForge Studio</span>
               </div>
               <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
             </div>
 
-            <div className="space-y-1">
-              <p className="px-2 pb-1 font-mono text-[10px] uppercase tracking-wider text-[#71776F]">
-                Mode
+            <div className="space-y-1.5">
+              <p className="px-1 font-mono text-[10px] uppercase tracking-wider text-[#71776F]">
+                Generation Mode
               </p>
-              <button
-                type="button"
-                onClick={() => setMode("text-to-3d" as GenerationType)}
-                className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  mode === "text-to-3d"
-                    ? "bg-[#222622] text-[#F5F5F0]"
-                    : "text-[#92978F] hover:bg-[#1C1F1C] hover:text-[#F5F5F0]"
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <Type className="h-3.5 w-3.5" />
-                  <span>Text-to-3D</span>
-                </span>
-                <span className="font-mono text-[10px] text-[#71776F]">1</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setMode("image-to-3d" as GenerationType)}
-                className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  mode === "image-to-3d"
-                    ? "bg-[#222622] text-[#F5F5F0]"
-                    : "text-[#92978F] hover:bg-[#1C1F1C] hover:text-[#F5F5F0]"
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <ImageIcon className="h-3.5 w-3.5" />
-                  <span>Image-to-3D</span>
-                </span>
-                <span className="font-mono text-[10px] text-[#71776F]">2</span>
-              </button>
+              <SegmentedControl
+                className="w-full"
+                label="Generation mode"
+                value={mode}
+                onValueChange={(value) => setMode(value as GenerationType)}
+                options={[
+                  { value: "text-to-3d", label: "Text-to-3D" },
+                  { value: "image-to-3d", label: "Image-to-3D" },
+                ]}
+              />
             </div>
 
             <div className="space-y-1">
-              <p className="px-2 pb-1 font-mono text-[10px] uppercase tracking-wider text-[#71776F]">
-                Sample Assets
+              <p className="px-1 pb-1 font-mono text-[10px] uppercase tracking-wider text-[#71776F]">
+                Sample GLB Assets
               </p>
               {SAMPLE_GLB_ASSETS.map((sample) => (
                 <button
@@ -154,8 +129,8 @@ export function HeroStudioDock({
                   onClick={() => onSelectSample(sample)}
                   className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
                     sample.id === activeSample.id
-                      ? "bg-[#222622] text-[#F5F5F0]"
-                      : "text-[#92978F] hover:bg-[#1C1F1C] hover:text-[#F5F5F0]"
+                      ? "bg-[#222622] text-[#F5F5F0] border border-[#2B302B]"
+                      : "text-[#92978F] hover:bg-[#1C1F1C] hover:text-[#F5F5F0] border border-transparent"
                   }`}
                 >
                   <span className="flex items-center gap-2 truncate">
@@ -170,7 +145,7 @@ export function HeroStudioDock({
             </div>
           </div>
 
-          <div className="border-t border-[#2B302B] pt-3 space-y-2.5">
+          <div className="border-t border-[#2B302B] pt-3 space-y-3">
             <div className="space-y-1">
               <Label className="text-[11px]">Model Pipeline</Label>
               <Select value={provider} onValueChange={(v) => setProvider(v as AiProviderId)}>
@@ -195,33 +170,34 @@ export function HeroStudioDock({
               </Select>
             </div>
 
-            <div className="space-y-1">
-              <Label className="text-[11px]">Quality</Label>
-              <Select value={quality} onValueChange={(v) => setQuality(v as GenerationQuality)}>
-                <SelectTrigger className="h-8 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="draft">Draft</SelectItem>
-                  <SelectItem value="standard">Standard</SelectItem>
-                  <SelectItem value="high">High PBR</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="space-y-1.5">
+              <Label className="text-[11px]">Quality Tier</Label>
+              <SegmentedControl
+                className="w-full"
+                label="Quality tier"
+                value={quality}
+                onValueChange={(value) => setQuality(value as GenerationQuality)}
+                options={[
+                  { value: "draft", label: "Draft" },
+                  { value: "standard", label: "Std" },
+                  { value: "high", label: "High PBR" },
+                ]}
+              />
             </div>
           </div>
         </aside>
 
-        {/* Main Studio Panel inside App Window */}
         <div className="lg:col-span-9 flex flex-col">
-          {/* App Window Top Status Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2B302B] bg-[#161917] px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#151518] px-4 py-2.5">
             <div className="flex items-center gap-2.5 text-xs">
-              <span className="font-medium text-[#F5F5F0]">
-                {mode === "text-to-3d" ? "Text-to-3D Synthesis" : "Image-to-3D Reconstruction"}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-[#92978F]">
+              <TextShimmer active={false} className="font-medium text-[#F5F5F0]">
+                {mode === "text-to-3d"
+                  ? "Text-to-3D Synthesis Pipeline"
+                  : "Image-to-3D Reconstruction Pipeline"}
+              </TextShimmer>
+              <span className="inline-flex items-center gap-1.5 rounded border border-[#2B302B] bg-[#101110] px-2 py-0.5 font-mono text-[10px] text-[#92978F]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
-                <span>Ready</span>
+                <span>Sample GLB Preview</span>
               </span>
             </div>
 
@@ -249,9 +225,8 @@ export function HeroStudioDock({
             </div>
           </div>
 
-          {/* Input + 3D Preview Split */}
           <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
-            <div className="border-b border-[#2B302B] md:col-span-5 md:border-b-0 md:border-r p-4 flex flex-col justify-between gap-4 bg-[#141715]">
+            <div className="border-b border-white/10 md:col-span-5 md:border-b-0 md:border-r p-4 flex flex-col justify-between gap-4 bg-[#121214]">
               {mode === "text-to-3d" ? (
                 <PromptEditor
                   id="hero-prompt"
@@ -280,15 +255,20 @@ export function HeroStudioDock({
               </Button>
             </div>
 
-            <div className="md:col-span-7 flex flex-col bg-[#101110]">
+            <div className="md:col-span-7 flex flex-col bg-[#0B0B0C]">
               <div className="h-[320px] sm:h-[360px] flex flex-col">
                 <ModelViewer modelUrl={activeSample.glbUrl} compact={true} />
               </div>
-              <div className="flex items-center justify-between border-t border-[#2B302B] bg-[#161917] px-3.5 py-2 text-xs">
+              <div className="flex items-center justify-between border-t border-white/10 bg-[#151518] px-3.5 py-2 text-xs">
                 <span className="font-medium text-[#F5F5F0] truncate">{activeSample.title}</span>
-                <span className="font-mono text-[11px] text-[#92978F]">
-                  {activeSample.polygonsEstimate.toLocaleString()} tris · GLB
-                </span>
+                <div className="flex items-center gap-2 font-mono text-[11px] text-[#92978F]">
+                  <AnimatedCounter
+                    value={activeSample.polygonsEstimate}
+                    suffix=" tris"
+                    className="!text-xs !font-mono !text-[#92978F]"
+                  />
+                  <span>· GLB</span>
+                </div>
               </div>
             </div>
           </div>
