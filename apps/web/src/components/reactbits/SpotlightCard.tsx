@@ -35,7 +35,7 @@ export function SpotlightCard({
       onMouseEnter={() => setOpacity(1)}
       onMouseLeave={() => setOpacity(0)}
       className={cn(
-        "relative overflow-hidden rounded-xl border border-white/10 bg-[#121214] p-6 transition-colors duration-200 hover:border-white/20",
+        "relative overflow-hidden rounded-xl border border-white/10 bg-[#070709]/90 backdrop-blur-sm p-6 transition-colors duration-200 hover:border-white/20",
         className
       )}
     >

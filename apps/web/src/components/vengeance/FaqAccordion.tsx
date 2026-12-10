@@ -31,7 +31,7 @@ export function FaqAccordion({
 
   return (
     <div className={cn("w-full", className)} {...props}>
-      <ul className="flex flex-col border border-[#2B302B] rounded-lg overflow-hidden bg-[#171917] divide-y divide-[#2B302B]">
+      <ul className="flex flex-col border border-white/10 rounded-lg overflow-hidden bg-[#070709]/90 backdrop-blur-sm divide-y divide-white/10">
         {items.map((item, index) => {
           const isActive = activeIndex === index;
           return (

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowUpRight, Check, Layers, ShieldCheck } from "lucide-react";
-import { AnimatedCounter } from "@/components/arc/AnimatedCounter";
 import { SegmentedControl } from "@/components/arc/SegmentedControl";
 import { HeroSection55 } from "@/components/landing/HeroSection55";
 import { HeroStudioDock } from "@/components/landing/HeroStudioDock";
@@ -13,38 +13,11 @@ import { BlurText } from "@/components/reactbits/BlurText";
 import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
 import { CursorCard } from "@/components/vengeance/CursorCard";
 import { FaqAccordion, type FaqAccordionItem } from "@/components/vengeance/FaqAccordion";
-import { GlowBorderCard } from "@/components/vengeance/GlowBorderCard";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { LiquidButton } from "@/components/ui/liquid-button";
+import { PerspectiveGrid } from "@/components/ui/perspective-grid";
 import { SAMPLE_GLB_ASSETS, type SampleAsset } from "@/lib/sample-catalog";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-
-const WORKFLOW_STEPS = [
-  {
-    step: "01",
-    title: "Describe or upload",
-    detail:
-      "Write a detailed prompt with silhouette, surface finish, and material notes, or drop a clean PNG, JPG, or WEBP reference image.",
-  },
-  {
-    step: "02",
-    title: "AI generates geometry",
-    detail:
-      "BullMQ dispatches async inference to CUDA workers running open-source TRELLIS.2, Hunyuan3D 2.1, or TripoSR pipelines.",
-  },
-  {
-    step: "03",
-    title: "Preview and refine",
-    detail:
-      "Inspect normals, wireframe topology, PBR metallic roughness, and bounding dimensions in the Three.js studio viewport.",
-  },
-  {
-    step: "04",
-    title: "Download your model",
-    detail:
-      "Export Blender-normalized GLB or GLTF assets backed by signed storage links and complete polygon metadata.",
-  },
-];
 
 const FORMAT_DETAILS: Record<
   "glb" | "gltf" | "obj",
@@ -109,9 +82,9 @@ const FAQ_ITEMS: FaqAccordionItem[] = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
   const [activeSample, setActiveSample] = useState<SampleAsset>(SAMPLE_GLB_ASSETS[0]!);
   const [formatTab, setFormatTab] = useState<"glb" | "gltf" | "obj">("glb");
-  const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
   const { setDraftPrompt, setMode, setPreviewModel } = useWorkspaceStore();
 
   const handleSelectSample = (sample: SampleAsset) => {
@@ -126,19 +99,28 @@ export default function HomePage() {
   };
 
   const activeFormat = FORMAT_DETAILS[formatTab];
-  const proPrice = billing === "annual" ? 19 : 24;
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] text-[#F5F5F5]">
-      <Navbar variant="marketing" />
+    <div className="relative min-h-screen bg-black text-[#F5F5F5]">
+      {/* Global 3D Perspective Grid Background */}
+      <div className="fixed inset-0 z-0">
+        <PerspectiveGrid
+          gridSize={22}
+          fadeRadius={78}
+          className="bg-black dark:bg-black dark:[--fade-stop:#000000]"
+        />
+      </div>
+
+      <div className="relative z-10 pointer-events-none">
+        <Navbar variant="marketing" />
 
       {/* 1. HERO 55 (Vector Blueprint Route + Pill Prompt Bar) */}
       <HeroSection55 activeSample={activeSample} onSelectSample={handleSelectSample} />
 
       {/* 2. DOCKED INTERACTIVE 3D STUDIO */}
-      <section className="bg-[#0B0B0C]">
+      <section className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
             <div className="space-y-2">
               <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
                 Interactive Viewport
@@ -184,45 +166,16 @@ export default function HomePage() {
             </div>
           </div>
 
-          <HeroStudioDock activeSample={activeSample} onSelectSample={handleSelectSample} />
-        </div>
-      </section>
-
-      {/* 3. HOW IT WORKS (React Bits SpotlightCards) */}
-      <section id="product" className="bg-[#0B0B0C]">
-        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <div className="mb-10 max-w-xl space-y-2">
-            <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
-              Asynchronous Pipeline
-            </p>
-            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              How it works
-            </h2>
-            <p className="text-sm text-[#A1A1AA]">
-              Decoupled Express request orchestration, Redis queues, and dedicated CUDA workers ensure responsive sessions.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {WORKFLOW_STEPS.map((item) => (
-              <SpotlightCard key={item.step} className="p-5">
-                <div className="space-y-3">
-                  <span className="inline-block font-mono text-xs text-[#F97316]">
-                    {item.step}
-                  </span>
-                  <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-                  <p className="text-xs leading-relaxed text-[#A1A1AA]">{item.detail}</p>
-                </div>
-              </SpotlightCard>
-            ))}
+          <div className="pointer-events-auto">
+            <HeroStudioDock activeSample={activeSample} onSelectSample={handleSelectSample} />
           </div>
         </div>
       </section>
 
-      {/* 4. SAMPLE ASSET SHOWCASE */}
-      <section id="explore" className="bg-[#0B0B0C]">
+      {/* 3. SAMPLE ASSET SHOWCASE */}
+      <section id="explore" className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
             <div className="space-y-1.5">
               <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
                 Sample Showcase
@@ -234,26 +187,31 @@ export default function HomePage() {
                 Select any sample asset to inspect geometry, polygon counts, and PBR materials in the studio above.
               </p>
             </div>
-            <Button asChild size="sm" variant="outline" className="rounded-full border-white/15 bg-[#121214] hover:bg-white/10">
-              <Link href="/workspace">
-                <span>Open Full Workspace</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
+            <LiquidButton
+              size="sm"
+              variant="dark"
+              borderColor="rgba(255,255,255,0.28)"
+              onClick={() => router.push("/workspace")}
+            >
+              <span>Open Full Workspace</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </LiquidButton>
           </div>
 
-          <ModelGallery
-            samples={SAMPLE_GLB_ASSETS}
-            activeId={activeSample.id}
-            onSelect={handleSelectSample}
-          />
+          <div className="pointer-events-auto">
+            <ModelGallery
+              samples={SAMPLE_GLB_ASSETS}
+              activeId={activeSample.id}
+              onSelect={handleSelectSample}
+            />
+          </div>
         </div>
       </section>
 
-      {/* 5. SUPPORTED FORMATS & PRODUCTION USE CASES */}
-      <section className="bg-[#0B0B0C]">
+      {/* 4. SUPPORTED FORMATS & PRODUCTION USE CASES */}
+      <section className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 pointer-events-auto">
             <SpotlightCard className="lg:col-span-6" spotlightColor="rgba(255, 255, 255, 0.06)">
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -273,7 +231,7 @@ export default function HomePage() {
                   />
                 </div>
 
-                <div className="space-y-3 rounded-lg border border-white/10 bg-[#0B0B0C] p-4">
+                <div className="space-y-3 rounded-lg border border-white/10 bg-[#040406] p-4">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-white">
                       {activeFormat.headline}
@@ -304,25 +262,25 @@ export default function HomePage() {
                   <span>Production Use Cases</span>
                 </div>
                 <div className="grid grid-cols-1 gap-3.5 pt-1 text-xs leading-relaxed text-[#A1A1AA] sm:grid-cols-2">
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#0B0B0C] p-4">
+                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
                     <p className="font-medium text-white">Product Design</p>
                     <p>
                       Convert studio reference photos into rotatable inspection assets with real dimensions and triangle budgets.
                     </p>
                   </div>
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#0B0B0C] p-4">
+                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
                     <p className="font-medium text-white">Game Blockouts</p>
                     <p>
                       Rapidly block out props, terrain kits, and architectural modular pieces into Blender or Godot.
                     </p>
                   </div>
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#0B0B0C] p-4">
+                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
                     <p className="font-medium text-white">Web & XR Previews</p>
                     <p>
                       Deliver self-contained compressed GLB files compatible with Three.js and WebXR runtimes.
                     </p>
                   </div>
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#0B0B0C] p-4">
+                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
                     <p className="font-medium text-white">Private Infrastructure</p>
                     <p>
                       Deploy behind VPC firewalls on CUDA nodes with strict JWT ownership validation and isolated Python workers.
@@ -335,130 +293,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. PRICING */}
-      <section id="pricing" className="bg-[#0B0B0C]">
-        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
-                Deployment Tiers
-              </p>
-              <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                Transparent Infrastructure Plans
-              </h2>
-              <p className="text-sm text-[#A1A1AA]">
-                Self-host open-source pipelines at zero license fee or provision hosted GPU queue capacity.
-              </p>
-            </div>
-            <SegmentedControl
-              label="Billing frequency"
-              value={billing}
-              onValueChange={(v) => setBilling(v as "monthly" | "annual")}
-              options={[
-                { value: "monthly", label: "Monthly" },
-                {
-                  value: "annual",
-                  label: "Annual",
-                  accessory: (
-                    <span className="ml-1 rounded bg-[#F97316]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#F97316]">
-                      -20%
-                    </span>
-                  ),
-                },
-              ]}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <SpotlightCard className="flex flex-col justify-between">
-              <div className="space-y-5">
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium text-white">Self-Hosted OSS</h3>
-                  <div className="flex items-baseline gap-1 font-mono text-2xl font-semibold text-white">
-                    <span>$</span>
-                    <AnimatedCounter value={0} className="!text-2xl !font-mono" />
-                  </div>
-                  <p className="text-xs text-[#A1A1AA]">
-                    Full monorepo: Next.js studio, Express API, Redis worker, and CUDA inference containers.
-                  </p>
-                </div>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="w-full rounded-full border-white/15 bg-transparent hover:bg-white/10"
-                >
-                  <Link href="/docs">Read Setup Docs</Link>
-                </Button>
-              </div>
-            </SpotlightCard>
-
-            <GlowBorderCard
-              gradientColors={[
-                "#F97316",
-                "#FB923C",
-                "#27272A",
-                "#27272A",
-                "#FFFFFF",
-                "#F97316",
-                "#27272A",
-                "#27272A",
-                "#FB923C",
-                "#F97316",
-              ]}
-              className="h-full bg-[#121214] border-white/10"
-            >
-              <div className="flex h-full flex-col justify-between space-y-5 p-6">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-medium text-white">Pro Studio Queue</h3>
-                    <Badge variant="default">Placeholder Tier</Badge>
-                  </div>
-                  <div className="flex items-baseline gap-1 font-mono text-2xl font-semibold text-white">
-                    <span>$</span>
-                    <AnimatedCounter value={proPrice} className="!text-2xl !font-mono" />
-                    <span className="text-xs font-normal text-[#71717A]">/mo</span>
-                  </div>
-                  <p className="text-xs text-[#A1A1AA]">
-                    Priority GPU worker allocation, TRELLIS.2 high PBR quality, and private asset storage.
-                  </p>
-                </div>
-                <Button
-                  asChild
-                  size="sm"
-                  className="w-full rounded-full bg-white text-[#0B0B0C] hover:bg-neutral-200"
-                >
-                  <Link href="/workspace">Start Building</Link>
-                </Button>
-              </div>
-            </GlowBorderCard>
-
-            <SpotlightCard className="flex flex-col justify-between">
-              <div className="space-y-5">
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium text-white">Dedicated Cluster</h3>
-                  <p className="font-mono text-2xl font-semibold text-white">Custom</p>
-                  <p className="text-xs text-[#A1A1AA]">
-                    Isolated multi-GPU inference pods with custom Blender automation hooks and SLA.
-                  </p>
-                </div>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="w-full rounded-full border-white/15 bg-transparent hover:bg-white/10"
-                >
-                  <Link href="/docs">Architecture Guide</Link>
-                </Button>
-              </div>
-            </SpotlightCard>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. FAQ */}
-      <section id="faq" className="bg-[#0B0B0C]">
-        <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      {/* 5. FAQ */}
+      <section id="faq" className="bg-transparent">
+        <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 pointer-events-auto">
           <h2 className="mb-6 text-xl font-semibold text-white">
             Frequently Asked Questions
           </h2>
@@ -467,8 +304,8 @@ export default function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-[#0B0B0C]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-8 text-xs text-[#71717A] sm:px-6">
+      <footer className="bg-transparent">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-8 text-xs text-[#71717A] sm:px-6 pointer-events-auto">
           <span>MeshForge — Open-source AI 3D Creation Studio</span>
           <div className="flex items-center gap-5">
             <Link href="/workspace" className="hover:text-white">
@@ -486,6 +323,7 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+      </div>
     </div>
   );
 }
