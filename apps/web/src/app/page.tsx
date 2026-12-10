@@ -106,7 +106,7 @@ export default function HomePage() {
       <div className="fixed inset-0 z-0">
         <PerspectiveGrid
           gridSize={22}
-          fadeRadius={78}
+          fadeRadius={92}
           className="bg-black dark:bg-black dark:[--fade-stop:#000000]"
         />
       </div>
