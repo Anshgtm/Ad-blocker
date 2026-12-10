@@ -79,3 +79,17 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Vengeance UI Spotlight Navbar surface & glass border tokens */
+.spotlight-nav-bg {
+  background: rgba(16, 16, 18, 0.88);
+  backdrop-filter: blur(12px);
+}
+
+.glass-border {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.spotlight-nav-shadow {
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
