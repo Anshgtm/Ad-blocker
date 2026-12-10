@@ -66,7 +66,8 @@ export const DEFAULT_NOISE_FREQUENCY = {
   baseY: 0.08,
 } as const;
 
-const isValidFrequency = (value: number) => Number.isFinite(value) && value >= 0;
+const isValidFrequency = (value: number | undefined): value is number =>
+  value !== undefined && Number.isFinite(value) && value >= 0;
 
 /**
  * Parse SVG `feTurbulence` `baseFrequency`.
