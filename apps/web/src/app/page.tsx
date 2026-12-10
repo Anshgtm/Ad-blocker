@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowUpRight, Check, Layers, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Box, Check, Cpu, Gamepad2, Globe, Layers, ShieldCheck, Wand2 } from "lucide-react";
 import { SegmentedControl } from "@/components/arc/SegmentedControl";
 import { HeroSection55 } from "@/components/landing/HeroSection55";
 import { HeroStudioDock } from "@/components/landing/HeroStudioDock";
@@ -14,6 +14,7 @@ import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
 import { CursorCard } from "@/components/vengeance/CursorCard";
 import { FaqAccordion, type FaqAccordionItem } from "@/components/vengeance/FaqAccordion";
 import { Badge } from "@/components/ui/badge";
+import ExpandableBentoGrid, { type BentoGridItem } from "@/components/ui/expandable-bento-grid";
 import { LiquidButton } from "@/components/ui/liquid-button";
 import { PerspectiveGrid } from "@/components/ui/perspective-grid";
 import { SAMPLE_GLB_ASSETS, type SampleAsset } from "@/lib/sample-catalog";
@@ -57,6 +58,129 @@ const FORMAT_DETAILS: Record<
     ],
   },
 };
+
+const BENTO_CAPABILITIES: BentoGridItem[] = [
+  {
+    id: "product-design",
+    title: "Product Design",
+    subtitle: "Studio photos to rotatable 3D inspection meshes",
+    description: "Convert reference photography into calibrated PBR assets with bounding dimensions.",
+    icon: <Box className="h-6 w-6 text-[#F97316]" />,
+    accentClassName: "border-[#F97316]/25 bg-[#F97316]/10",
+    href: "/workspace",
+    ctaLabel: "Open Studio",
+    content: (
+      <>
+        <p>
+          Upload clean studio PNG, JPG, or WEBP product shots and reconstruct watertight geometry with baseColor, roughness, and metallic maps ready for design review.
+        </p>
+        <p>
+          Every output stores real bounding-box dimensions, triangle counts, and a high-resolution thumbnail so teams can inspect proportions directly in Three.js.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "game-blockouts",
+    title: "Game Blockouts",
+    subtitle: "Rapid props, terrain kits & modular assets",
+    description: "Generate Blender- and Godot-ready Y-up meshes from text prompts or concept art.",
+    icon: <Gamepad2 className="h-6 w-6 text-[#818CF8]" />,
+    accentClassName: "border-[#6366F1]/25 bg-[#6366F1]/10",
+    href: "/workspace",
+    ctaLabel: "Try Prompting",
+    content: (
+      <>
+        <p>
+          Iterate quickly on environment props, sci-fi hardware, and architectural blockouts using decoupled FLUX.1 → TRELLIS.2 or fast TripoSR pipelines.
+        </p>
+        <p>
+          Inspect wireframe topology overlays directly in the MeshForge viewport before exporting GLB or GLTF assets into your engine pipeline.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "web-xr",
+    title: "Web & XR Previews",
+    subtitle: "Self-contained GLB 2.0 for Three.js & WebXR",
+    description: "Streamline 3D web experiences with packed binary textures and world-origin alignment.",
+    icon: <Globe className="h-6 w-6 text-[#22D3EE]" />,
+    accentClassName: "border-[#22D3EE]/25 bg-[#22D3EE]/10",
+    href: "/workspace",
+    ctaLabel: "Launch Viewer",
+    content: (
+      <>
+        <p>
+          MeshForge packages geometry and PBR texture maps into compact binary GLB files designed to stream cleanly into @react-three/fiber and WebXR runtimes.
+        </p>
+        <p>
+          Every asset is centered at world origin (0, 0, 0) with verified face winding so camera framing and OrbitControls behave predictably out of the box.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "private-infra",
+    title: "Private CUDA Infrastructure",
+    subtitle: "Self-hostable workers with JWT ownership isolation",
+    description: "Run behind VPC firewalls using Express, Redis/BullMQ, FastAPI, and S3 storage.",
+    icon: <ShieldCheck className="h-6 w-6 text-[#34D399]" />,
+    accentClassName: "border-[#10B981]/25 bg-[#10B981]/10",
+    href: "/docs",
+    ctaLabel: "Read Docs",
+    content: (
+      <>
+        <p>
+          Keep proprietary product concepts and 3D pipelines entirely inside your own GPU infrastructure with zero paid third-party 3D API dependencies.
+        </p>
+        <p>
+          Asynchronous BullMQ queues dispatch jobs to isolated Python CUDA workers with signed object storage URLs and strict per-user job ownership checks.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "open-models",
+    title: "Open-Source AI Models",
+    subtitle: "TRELLIS.2 (4B), Hunyuan3D 2.1 & TripoSR",
+    description: "Choose the reconstruction checkpoint that matches your GPU VRAM and fidelity target.",
+    icon: <Cpu className="h-6 w-6 text-[#A855F7]" />,
+    accentClassName: "border-[#A855F7]/25 bg-[#A855F7]/10",
+    href: "/docs",
+    ctaLabel: "Model Specs",
+    content: (
+      <>
+        <p>
+          Switch seamlessly between Microsoft TRELLIS.2 (24 GB+ VRAM, rich PBR materials), Tencent Hunyuan3D 2.1 (20 GB+ VRAM, 2K multi-view textures), and MIT-licensed TripoSR (6 GB+ VRAM).
+        </p>
+        <p>
+          Text-to-3D uses a decoupled two-stage Text-to-Image → Image-to-3D strategy for sharper silhouette control.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "mesh-normalization",
+    title: "Blender Post-Processing",
+    subtitle: "Automated manifold checks & normal recalculation",
+    description: "Headless Trimesh, Open3D, and Blender normalization before every export.",
+    icon: <Wand2 className="h-6 w-6 text-[#F59E0B]" />,
+    accentClassName: "border-[#F59E0B]/25 bg-[#F59E0B]/10",
+    href: "/docs",
+    ctaLabel: "Pipeline Guide",
+    content: (
+      <>
+        <p>
+          Completed inference outputs pass through an automated Python post-processing worker using Trimesh, Open3D, and headless Blender.
+        </p>
+        <p>
+          The worker validates manifold topology, recalculates vertex normals, normalizes Y-up orientation, records polygon metadata, and captures preview thumbnails.
+        </p>
+      </>
+    ),
+  },
+];
 
 const FAQ_ITEMS: FaqAccordionItem[] = [
   {
@@ -106,7 +230,7 @@ export default function HomePage() {
       <div className="fixed inset-0 z-0">
         <PerspectiveGrid
           gridSize={22}
-          fadeRadius={78}
+          fadeRadius={92}
           className="bg-black dark:bg-black dark:[--fade-stop:#000000]"
         />
       </div>
@@ -208,11 +332,27 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. SUPPORTED FORMATS & PRODUCTION USE CASES */}
+      {/* 4. EXPANDABLE BENTO CAPABILITIES & EXPORT FORMATS */}
       <section className="bg-transparent">
-        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 pointer-events-auto">
-            <SpotlightCard className="lg:col-span-6" spotlightColor="rgba(255, 255, 255, 0.06)">
+        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20 space-y-12">
+          <div className="space-y-2 pointer-events-auto">
+            <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
+              Capabilities &amp; Use Cases
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              Built for Production 3D Pipelines
+            </h2>
+            <p className="max-w-2xl text-sm text-[#A1A1AA]">
+              Click any bento card to inspect architecture specs, supported checkpoints, and mesh post-processing guarantees.
+            </p>
+          </div>
+
+          <div className="pointer-events-auto">
+            <ExpandableBentoGrid items={BENTO_CAPABILITIES} />
+          </div>
+
+          <div className="pointer-events-auto">
+            <SpotlightCard spotlightColor="rgba(255, 255, 255, 0.06)">
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#A1A1AA]">
@@ -251,41 +391,6 @@ export default function HomePage() {
                       </li>
                     ))}
                   </ul>
-                </div>
-              </div>
-            </SpotlightCard>
-
-            <SpotlightCard className="lg:col-span-6" spotlightColor="rgba(249, 115, 22, 0.12)">
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#A1A1AA]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#F97316]" />
-                  <span>Production Use Cases</span>
-                </div>
-                <div className="grid grid-cols-1 gap-3.5 pt-1 text-xs leading-relaxed text-[#A1A1AA] sm:grid-cols-2">
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
-                    <p className="font-medium text-white">Product Design</p>
-                    <p>
-                      Convert studio reference photos into rotatable inspection assets with real dimensions and triangle budgets.
-                    </p>
-                  </div>
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
-                    <p className="font-medium text-white">Game Blockouts</p>
-                    <p>
-                      Rapidly block out props, terrain kits, and architectural modular pieces into Blender or Godot.
-                    </p>
-                  </div>
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
-                    <p className="font-medium text-white">Web & XR Previews</p>
-                    <p>
-                      Deliver self-contained compressed GLB files compatible with Three.js and WebXR runtimes.
-                    </p>
-                  </div>
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
-                    <p className="font-medium text-white">Private Infrastructure</p>
-                    <p>
-                      Deploy behind VPC firewalls on CUDA nodes with strict JWT ownership validation and isolated Python workers.
-                    </p>
-                  </div>
                 </div>
               </div>
             </SpotlightCard>

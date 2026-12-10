@@ -39,9 +39,9 @@ export function Navbar({ variant = "marketing" }: { variant?: "marketing" | "app
     if (variant === "marketing") {
       return [
         { href: "/", label: "Home" },
-        { href: "/#product", label: "Product" },
+        { href: "/#studio-dock", label: "Studio" },
         { href: "/#explore", label: "Explore" },
-        { href: "/#pricing", label: "Pricing" },
+        { href: "/#faq", label: "FAQ" },
         { href: "/docs", label: "Docs" },
       ];
     }
