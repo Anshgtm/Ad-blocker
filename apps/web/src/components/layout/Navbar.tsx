@@ -67,8 +67,8 @@ export function Navbar({ variant = "marketing" }: { variant?: "marketing" | "app
     <header
       className={
         variant === "marketing"
-          ? "sticky top-0 z-40 bg-[#0B0B0C]/80 backdrop-blur-md"
-          : "sticky top-0 z-40 border-b border-[#2B302B] bg-[#101110]/95 backdrop-blur-sm"
+          ? "sticky top-0 z-40 pointer-events-auto bg-[#0B0B0C]/65 backdrop-blur-md"
+          : "sticky top-0 z-40 pointer-events-auto border-b border-[#2B302B] bg-[#101110]/95 backdrop-blur-sm"
       }
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-6">

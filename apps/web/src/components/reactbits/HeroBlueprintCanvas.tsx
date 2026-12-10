@@ -51,7 +51,7 @@ export function HeroBlueprintCanvas({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0B0B0C]"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-transparent"
     >
       <svg
         viewBox="0 0 1440 820"
@@ -60,12 +60,6 @@ export function HeroBlueprintCanvas({
         fill="none"
       >
         <defs>
-          <radialGradient id="hero55-vignette" cx="58%" cy="50%" r="65%">
-            <stop offset="0%" stopColor="#141416" stopOpacity="0.45" />
-            <stop offset="60%" stopColor="#0B0B0C" stopOpacity="0.72" />
-            <stop offset="100%" stopColor="#0B0B0C" stopOpacity="0.98" />
-          </radialGradient>
-
           <filter id="hero55-route-glow" x="-25%" y="-25%" width="150%" height="150%">
             <feGaussianBlur stdDeviation="4" result="blur" />
             <feMerge>
@@ -74,34 +68,6 @@ export function HeroBlueprintCanvas({
             </feMerge>
           </filter>
         </defs>
-
-        {/* Subtle architectural CAD/street-grid blocks tilted like Hero 55 */}
-        <g transform="rotate(-7 760 410)" stroke="rgba(255,255,255,0.055)" strokeWidth="1">
-          {/* Vertical / cross streets */}
-          {Array.from({ length: 18 }).map((_, i) => {
-            const x = 140 + i * 78;
-            return <line key={`v-${i}`} x1={x} y1={-120} x2={x - 65} y2={980} />;
-          })}
-
-          {/* Horizontal / avenue streets */}
-          {Array.from({ length: 13 }).map((_, i) => {
-            const y = -40 + i * 78;
-            return <line key={`h-${i}`} x1={-80} y1={y} x2={1560} y2={y + 115} />;
-          })}
-
-          {/* Diagonal radial connector lines */}
-          <line x1="744" y1="226" x2="360" y2="-40" stroke="rgba(255,255,255,0.08)" />
-          <line x1="744" y1="226" x2="1120" y2="-60" stroke="rgba(255,255,255,0.08)" />
-          <line x1="744" y1="226" x2="460" y2="860" stroke="rgba(255,255,255,0.07)" />
-          <line x1="744" y1="226" x2="1280" y2="610" stroke="rgba(255,255,255,0.07)" />
-        </g>
-
-        {/* Secondary fine mesh subdivision blocks on the right */}
-        <g stroke="rgba(255,255,255,0.035)" strokeWidth="1">
-          <rect x="920" y="545" width="235" height="190" rx="10" fill="rgba(255,255,255,0.018)" />
-          <rect x="1080" y="340" width="170" height="130" rx="8" fill="rgba(255,255,255,0.015)" />
-          <path d="M 944 630 L 1110 596 L 1140 715 L 952 722 Z" fill="rgba(255,255,255,0.012)" />
-        </g>
 
         {/* Curved arterial corridor (Hero 55 signature river / expressway curve) */}
         <g>
@@ -226,14 +192,10 @@ export function HeroBlueprintCanvas({
           />
           <circle cx={route.destination.x} cy={route.destination.y - 2} r="3.2" fill="#0B0B0C" />
         </motion.g>
-
-        {/* Edge vignette overlay */}
-        <rect width="1440" height="820" fill="url(#hero55-vignette)" />
       </svg>
 
-      {/* Left-side readability gradient mask so editorial typography always pops */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0C] via-[#0B0B0C]/75 to-transparent lg:via-[#0B0B0C]/45" />
-      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0B0B0C] to-transparent" />
+      {/* Subtle left-side readability gradient while keeping 3D perspective grid visible */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0C]/70 via-[#0B0B0C]/25 to-transparent" />
     </div>
   );
 }

@@ -50,11 +50,11 @@ export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Pro
   };
 
   return (
-    <section className="relative flex min-h-[600px] lg:min-h-[680px] items-center overflow-hidden bg-[#0B0B0C]">
+    <section className="relative flex min-h-[600px] lg:min-h-[680px] items-center overflow-hidden bg-transparent pointer-events-none">
       <HeroBlueprintCanvas activeRouteIndex={activeIndex} pulseKey={pulseKey} />
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-20 sm:px-6 lg:py-24">
-        <div className="max-w-xl">
+        <div className="max-w-xl pointer-events-auto">
           <BlurText
             as="h1"
             text={"From imagination\nto 3D geometry."}

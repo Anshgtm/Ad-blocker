@@ -17,6 +17,7 @@ import { FaqAccordion, type FaqAccordionItem } from "@/components/vengeance/FaqA
 import { GlowBorderCard } from "@/components/vengeance/GlowBorderCard";
 import { Badge } from "@/components/ui/badge";
 import { LiquidButton } from "@/components/ui/liquid-button";
+import { PerspectiveGrid } from "@/components/ui/perspective-grid";
 import { SAMPLE_GLB_ASSETS, type SampleAsset } from "@/lib/sample-catalog";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
@@ -131,16 +132,26 @@ export default function HomePage() {
   const proPrice = billing === "annual" ? 19 : 24;
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] text-[#F5F5F5]">
-      <Navbar variant="marketing" />
+    <div className="relative min-h-screen bg-[#0B0B0C] text-[#F5F5F5]">
+      {/* Global 3D Perspective Grid Background */}
+      <div className="fixed inset-0 z-0">
+        <PerspectiveGrid
+          gridSize={34}
+          fadeRadius={82}
+          className="bg-[#0B0B0C] dark:bg-[#0B0B0C] dark:[--fade-stop:#0B0B0C]"
+        />
+      </div>
+
+      <div className="relative z-10 pointer-events-none">
+        <Navbar variant="marketing" />
 
       {/* 1. HERO 55 (Vector Blueprint Route + Pill Prompt Bar) */}
       <HeroSection55 activeSample={activeSample} onSelectSample={handleSelectSample} />
 
       {/* 2. DOCKED INTERACTIVE 3D STUDIO */}
-      <section className="bg-[#0B0B0C]">
+      <section className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
             <div className="space-y-2">
               <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
                 Interactive Viewport
@@ -186,14 +197,16 @@ export default function HomePage() {
             </div>
           </div>
 
-          <HeroStudioDock activeSample={activeSample} onSelectSample={handleSelectSample} />
+          <div className="pointer-events-auto">
+            <HeroStudioDock activeSample={activeSample} onSelectSample={handleSelectSample} />
+          </div>
         </div>
       </section>
 
       {/* 3. HOW IT WORKS (React Bits SpotlightCards) */}
-      <section id="product" className="bg-[#0B0B0C]">
+      <section id="product" className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <div className="mb-10 max-w-xl space-y-2">
+          <div className="mb-10 max-w-xl space-y-2 pointer-events-auto">
             <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
               Asynchronous Pipeline
             </p>
@@ -205,7 +218,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 pointer-events-auto">
             {WORKFLOW_STEPS.map((item) => (
               <SpotlightCard key={item.step} className="p-5">
                 <div className="space-y-3">
@@ -222,9 +235,9 @@ export default function HomePage() {
       </section>
 
       {/* 4. SAMPLE ASSET SHOWCASE */}
-      <section id="explore" className="bg-[#0B0B0C]">
+      <section id="explore" className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
             <div className="space-y-1.5">
               <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
                 Sample Showcase
@@ -247,18 +260,20 @@ export default function HomePage() {
             </LiquidButton>
           </div>
 
-          <ModelGallery
-            samples={SAMPLE_GLB_ASSETS}
-            activeId={activeSample.id}
-            onSelect={handleSelectSample}
-          />
+          <div className="pointer-events-auto">
+            <ModelGallery
+              samples={SAMPLE_GLB_ASSETS}
+              activeId={activeSample.id}
+              onSelect={handleSelectSample}
+            />
+          </div>
         </div>
       </section>
 
       {/* 5. SUPPORTED FORMATS & PRODUCTION USE CASES */}
-      <section className="bg-[#0B0B0C]">
+      <section className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 pointer-events-auto">
             <SpotlightCard className="lg:col-span-6" spotlightColor="rgba(255, 255, 255, 0.06)">
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -341,9 +356,9 @@ export default function HomePage() {
       </section>
 
       {/* 6. PRICING */}
-      <section id="pricing" className="bg-[#0B0B0C]">
+      <section id="pricing" className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
             <div className="space-y-1.5">
               <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
                 Deployment Tiers
@@ -374,7 +389,7 @@ export default function HomePage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 pointer-events-auto">
             <SpotlightCard className="flex flex-col justify-between">
               <div className="space-y-5">
                 <div className="space-y-2">
@@ -469,8 +484,8 @@ export default function HomePage() {
       </section>
 
       {/* 7. FAQ */}
-      <section id="faq" className="bg-[#0B0B0C]">
-        <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      <section id="faq" className="bg-transparent">
+        <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 pointer-events-auto">
           <h2 className="mb-6 text-xl font-semibold text-white">
             Frequently Asked Questions
           </h2>
@@ -479,8 +494,8 @@ export default function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-[#0B0B0C]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-8 text-xs text-[#71717A] sm:px-6">
+      <footer className="bg-transparent">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-8 text-xs text-[#71717A] sm:px-6 pointer-events-auto">
           <span>MeshForge — Open-source AI 3D Creation Studio</span>
           <div className="flex items-center gap-5">
             <Link href="/workspace" className="hover:text-white">
@@ -498,6 +513,7 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+      </div>
     </div>
   );
 }
