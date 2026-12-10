@@ -38,7 +38,7 @@ export function ModelCard({
         </p>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#2B302B] pt-3">
+      <div className="mt-4 flex items-center justify-between gap-2 pt-2">
         <span className="font-mono text-[10px] text-[#71776F] truncate">
           {sample.supportedFormats.join(" / ").toUpperCase()} · SAMPLE GLB
         </span>
