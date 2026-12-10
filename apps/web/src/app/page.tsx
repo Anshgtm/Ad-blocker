@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Box, Check, Cpu, Gamepad2, Globe, Layers, ShieldCheck, Wand2 } from "lucide-react";
 import { SegmentedControl } from "@/components/arc/SegmentedControl";
 import { HeroSection55 } from "@/components/landing/HeroSection55";
@@ -10,6 +11,7 @@ import { HeroStudioDock } from "@/components/landing/HeroStudioDock";
 import { Navbar } from "@/components/layout/Navbar";
 import { ModelGallery } from "@/components/models/ModelGallery";
 import { BlurText } from "@/components/reactbits/BlurText";
+import { ScrollProgressBar, ScrollReveal } from "@/components/reactbits/ScrollReveal";
 import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
 import { CursorCard } from "@/components/vengeance/CursorCard";
 import { FaqAccordion, type FaqAccordionItem } from "@/components/vengeance/FaqAccordion";
@@ -226,6 +228,8 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-black text-[#F5F5F5]">
+      <ScrollProgressBar />
+
       {/* Global 3D Perspective Grid Background */}
       <div className="fixed inset-0 z-0">
         <PerspectiveGrid
@@ -238,8 +242,8 @@ export default function HomePage() {
       <div className="relative z-10 pointer-events-none">
         <Navbar variant="marketing" />
 
-      {/* 1. HERO 55 (Vector Blueprint Route + Pill Prompt Bar) */}
-      <HeroSection55 activeSample={activeSample} onSelectSample={handleSelectSample} />
+      {/* 1. HERO 55 (Centered Hero + Pill Prompt Bar) */}
+      <HeroSection55 activeSample={activeSample} />
 
       {/* 2. DOCKED INTERACTIVE 3D STUDIO */}
       <section className="bg-transparent">
@@ -290,16 +294,16 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="pointer-events-auto">
+          <ScrollReveal delay={0.08} className="pointer-events-auto">
             <HeroStudioDock activeSample={activeSample} onSelectSample={handleSelectSample} />
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 3. SAMPLE ASSET SHOWCASE */}
       <section id="explore" className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
+          <ScrollReveal className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
             <div className="space-y-1.5">
               <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
                 Sample Showcase
@@ -320,22 +324,22 @@ export default function HomePage() {
               <span>Open Full Workspace</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </LiquidButton>
-          </div>
+          </ScrollReveal>
 
-          <div className="pointer-events-auto">
+          <ScrollReveal delay={0.08} className="pointer-events-auto">
             <ModelGallery
               samples={SAMPLE_GLB_ASSETS}
               activeId={activeSample.id}
               onSelect={handleSelectSample}
             />
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 4. EXPANDABLE BENTO CAPABILITIES & EXPORT FORMATS */}
       <section className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20 space-y-12">
-          <div className="space-y-2 pointer-events-auto">
+          <ScrollReveal className="space-y-2 pointer-events-auto">
             <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
               Capabilities &amp; Use Cases
             </p>
@@ -345,13 +349,13 @@ export default function HomePage() {
             <p className="max-w-2xl text-sm text-[#A1A1AA]">
               Click any bento card to inspect architecture specs, supported checkpoints, and mesh post-processing guarantees.
             </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="pointer-events-auto">
+          <ScrollReveal delay={0.08} className="pointer-events-auto">
             <ExpandableBentoGrid items={BENTO_CAPABILITIES} />
-          </div>
+          </ScrollReveal>
 
-          <div className="pointer-events-auto">
+          <ScrollReveal delay={0.12} className="pointer-events-auto">
             <SpotlightCard spotlightColor="rgba(255, 255, 255, 0.06)">
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -371,41 +375,50 @@ export default function HomePage() {
                   />
                 </div>
 
-                <div className="space-y-3 rounded-lg border border-white/10 bg-[#040406] p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-white">
-                      {activeFormat.headline}
-                    </h3>
-                    <Badge variant={formatTab === "obj" ? "outline" : "default"}>
-                      {activeFormat.badge}
-                    </Badge>
-                  </div>
-                  <p className="text-xs leading-relaxed text-[#A1A1AA]">
-                    {activeFormat.summary}
-                  </p>
-                  <ul className="space-y-1.5 pt-2">
-                    {activeFormat.specs.map((spec) => (
-                      <li key={spec} className="flex items-center gap-2 text-xs text-[#A1A1AA]">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-[#F97316]" />
-                        <span>{spec}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={formatTab}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="space-y-3 rounded-lg border border-white/10 bg-[#040406] p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-semibold text-white">
+                        {activeFormat.headline}
+                      </h3>
+                      <Badge variant={formatTab === "obj" ? "outline" : "default"}>
+                        {activeFormat.badge}
+                      </Badge>
+                    </div>
+                    <p className="text-xs leading-relaxed text-[#A1A1AA]">
+                      {activeFormat.summary}
+                    </p>
+                    <ul className="space-y-1.5 pt-2">
+                      {activeFormat.specs.map((spec) => (
+                        <li key={spec} className="flex items-center gap-2 text-xs text-[#A1A1AA]">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[#F97316]" />
+                          <span>{spec}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </SpotlightCard>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 5. FAQ */}
       <section id="faq" className="bg-transparent">
-        <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 pointer-events-auto">
+        <ScrollReveal className="mx-auto max-w-4xl px-4 py-16 sm:px-6 pointer-events-auto">
           <h2 className="mb-6 text-xl font-semibold text-white">
             Frequently Asked Questions
           </h2>
           <FaqAccordion items={FAQ_ITEMS} defaultOpenIndex={0} />
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* FOOTER */}

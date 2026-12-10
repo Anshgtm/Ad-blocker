@@ -234,6 +234,7 @@ export function HeroStudioDock({
                   value={draftPrompt}
                   onChange={setDraftPrompt}
                   rows={5}
+                  showPresets={false}
                 />
               ) : (
                 <ImageUploader
@@ -253,7 +254,7 @@ export function HeroStudioDock({
                 type="button"
                 size="sm"
                 variant="dark"
-                fillColor="#F97316"
+                fillColor="#ffffff"
                 activeTextColor="#0B0B0C"
                 borderColor="rgba(255,255,255,0.28)"
                 className="w-full min-h-10"
