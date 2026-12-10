@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Box, Download } from "lucide-react";
 import type { SampleAsset } from "@/lib/sample-catalog";
 import { AnimatedCounter } from "@/components/arc/AnimatedCounter";
@@ -16,8 +17,12 @@ export function ModelCard({
   active?: boolean;
   onPreview?: (sample: SampleAsset) => void;
 }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
-    <div
+    <motion.div
+      whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+      transition={{ type: "spring", stiffness: 320, damping: 24 }}
       className={`flex flex-col justify-between rounded-xl border bg-[#070709]/90 backdrop-blur-sm p-4 transition-colors duration-150 ${
         active ? "border-[#F97316]/60" : "border-white/10 hover:border-white/25"
       }`}
@@ -63,6 +68,6 @@ export function ModelCard({
           </Button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
