@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { ArrowDownRight, Box } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Box } from "lucide-react";
 import { BlurText } from "@/components/reactbits/BlurText";
 import { HeroBlueprintCanvas } from "@/components/reactbits/HeroBlueprintCanvas";
+import { LiquidButton } from "@/components/ui/liquid-button";
 import { SAMPLE_GLB_ASSETS, type SampleAsset } from "@/lib/sample-catalog";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
@@ -80,19 +81,53 @@ export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Pro
               placeholder="What should we forge in 3D?"
               className="w-full min-w-0 bg-transparent text-sm text-white placeholder:text-[#71717A] focus:outline-none"
             />
-            <button
+            <LiquidButton
               type="submit"
-              className="shrink-0 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#0B0B0C] transition-colors hover:bg-neutral-200 sm:text-sm cursor-pointer"
+              size="sm"
+              variant="dark"
+              fillColor="#F97316"
+              activeTextColor="#0B0B0C"
+              borderColor="rgba(255,255,255,0.3)"
+              className="shrink-0 min-h-10 px-5"
             >
-              Generate 3D
-            </button>
+              <span>Generate 3D</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </LiquidButton>
           </form>
 
           <p className="mt-3.5 text-xs text-[#71717A]">
             Open-source TRELLIS.2 · Hunyuan3D 2.1 · TripoSR · Zero per-seat lock-in
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-2">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <LiquidButton
+              size="sm"
+              variant="dark"
+              borderColor="rgba(255,255,255,0.45)"
+              onClick={() => {
+                setMode("text-to-3d");
+                router.push("/workspace");
+              }}
+            >
+              <span>Initialize Studio</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </LiquidButton>
+
+            <LiquidButton
+              size="sm"
+              variant="accent"
+              textColor="#818cf8"
+              borderColor="rgba(97,95,255,0.55)"
+              onClick={() => {
+                document.getElementById("studio-dock")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            >
+              <span>Explore System</span>
+              <ArrowDownRight className="h-3.5 w-3.5" />
+            </LiquidButton>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-2">
             {SAMPLE_GLB_ASSETS.map((sample) => {
               const isSelected = sample.id === activeSample.id;
               return (
@@ -115,14 +150,6 @@ export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Pro
                 </button>
               );
             })}
-
-            <a
-              href="#studio-dock"
-              className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-white"
-            >
-              <span>Inspect 3D Studio</span>
-              <ArrowDownRight className="h-3.5 w-3.5 text-[#F97316]" />
-            </a>
           </div>
         </div>
       </div>

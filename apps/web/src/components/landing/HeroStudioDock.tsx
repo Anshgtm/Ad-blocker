@@ -17,6 +17,7 @@ import { ImageUploader } from "@/components/workspace/ImageUploader";
 import { PromptEditor } from "@/components/workspace/PromptEditor";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { LiquidButton } from "@/components/ui/liquid-button";
 import {
   Select,
   SelectContent,
@@ -248,11 +249,20 @@ export function HeroStudioDock({
                 />
               )}
 
-              <Button type="button" className="w-full" onClick={handleLaunchWorkspace}>
+              <LiquidButton
+                type="button"
+                size="sm"
+                variant="dark"
+                fillColor="#F97316"
+                activeTextColor="#0B0B0C"
+                borderColor="rgba(255,255,255,0.28)"
+                className="w-full min-h-10"
+                onClick={handleLaunchWorkspace}
+              >
                 <Sparkles className="h-4 w-4" />
                 <span>Generate in Workspace</span>
                 <ArrowRight className="h-4 w-4" />
-              </Button>
+              </LiquidButton>
             </div>
 
             <div className="md:col-span-7 flex flex-col bg-[#0B0B0C]">

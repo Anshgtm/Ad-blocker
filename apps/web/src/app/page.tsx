@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowUpRight, Check, Layers, ShieldCheck } from "lucide-react";
 import { AnimatedCounter } from "@/components/arc/AnimatedCounter";
@@ -15,7 +16,7 @@ import { CursorCard } from "@/components/vengeance/CursorCard";
 import { FaqAccordion, type FaqAccordionItem } from "@/components/vengeance/FaqAccordion";
 import { GlowBorderCard } from "@/components/vengeance/GlowBorderCard";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { LiquidButton } from "@/components/ui/liquid-button";
 import { SAMPLE_GLB_ASSETS, type SampleAsset } from "@/lib/sample-catalog";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
@@ -109,6 +110,7 @@ const FAQ_ITEMS: FaqAccordionItem[] = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
   const [activeSample, setActiveSample] = useState<SampleAsset>(SAMPLE_GLB_ASSETS[0]!);
   const [formatTab, setFormatTab] = useState<"glb" | "gltf" | "obj">("glb");
   const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
@@ -234,12 +236,15 @@ export default function HomePage() {
                 Select any sample asset to inspect geometry, polygon counts, and PBR materials in the studio above.
               </p>
             </div>
-            <Button asChild size="sm" variant="outline" className="rounded-full border-white/15 bg-[#121214] hover:bg-white/10">
-              <Link href="/workspace">
-                <span>Open Full Workspace</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
+            <LiquidButton
+              size="sm"
+              variant="dark"
+              borderColor="rgba(255,255,255,0.28)"
+              onClick={() => router.push("/workspace")}
+            >
+              <span>Open Full Workspace</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </LiquidButton>
           </div>
 
           <ModelGallery
@@ -382,14 +387,15 @@ export default function HomePage() {
                     Full monorepo: Next.js studio, Express API, Redis worker, and CUDA inference containers.
                   </p>
                 </div>
-                <Button
-                  asChild
-                  variant="outline"
+                <LiquidButton
+                  variant="dark"
                   size="sm"
-                  className="w-full rounded-full border-white/15 bg-transparent hover:bg-white/10"
+                  borderColor="rgba(255,255,255,0.25)"
+                  className="w-full min-h-10"
+                  onClick={() => router.push("/docs")}
                 >
-                  <Link href="/docs">Read Setup Docs</Link>
-                </Button>
+                  Read Setup Docs
+                </LiquidButton>
               </div>
             </SpotlightCard>
 
@@ -423,13 +429,17 @@ export default function HomePage() {
                     Priority GPU worker allocation, TRELLIS.2 high PBR quality, and private asset storage.
                   </p>
                 </div>
-                <Button
-                  asChild
+                <LiquidButton
                   size="sm"
-                  className="w-full rounded-full bg-white text-[#0B0B0C] hover:bg-neutral-200"
+                  variant="dark"
+                  fillColor="#F97316"
+                  activeTextColor="#0B0B0C"
+                  borderColor="rgba(249,115,22,0.7)"
+                  className="w-full min-h-10"
+                  onClick={() => router.push("/workspace")}
                 >
-                  <Link href="/workspace">Start Building</Link>
-                </Button>
+                  Start Building
+                </LiquidButton>
               </div>
             </GlowBorderCard>
 
@@ -442,14 +452,16 @@ export default function HomePage() {
                     Isolated multi-GPU inference pods with custom Blender automation hooks and SLA.
                   </p>
                 </div>
-                <Button
-                  asChild
-                  variant="outline"
+                <LiquidButton
+                  variant="accent"
                   size="sm"
-                  className="w-full rounded-full border-white/15 bg-transparent hover:bg-white/10"
+                  textColor="#818cf8"
+                  borderColor="rgba(97,95,255,0.55)"
+                  className="w-full min-h-10"
+                  onClick={() => router.push("/docs")}
                 >
-                  <Link href="/docs">Architecture Guide</Link>
-                </Button>
+                  Architecture Guide
+                </LiquidButton>
               </div>
             </SpotlightCard>
           </div>

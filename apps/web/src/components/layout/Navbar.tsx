@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Box, LogOut, Menu, X } from "lucide-react";
+import { LiquidButton } from "@/components/ui/liquid-button";
 import { SpotlightNavbar, type NavItem } from "@/components/ui/spotlight-navbar";
 import { Button } from "@/components/ui/button";
 import { authApi } from "@/lib/api-client";
@@ -92,9 +93,13 @@ export function Navbar({ variant = "marketing" }: { variant?: "marketing" | "app
                 {user.credits} credits
               </span>
               {variant === "marketing" && (
-                <Button asChild size="sm" variant="secondary" className="rounded-full">
-                  <Link href="/workspace">Open Workspace</Link>
-                </Button>
+                <LiquidButton
+                  size="sm"
+                  variant="dark"
+                  onClick={() => router.push("/workspace")}
+                >
+                  Open Workspace
+                </LiquidButton>
               )}
               <Button
                 type="button"
@@ -114,17 +119,13 @@ export function Navbar({ variant = "marketing" }: { variant?: "marketing" | "app
               >
                 Login
               </Link>
-              <Button
-                asChild
+              <LiquidButton
                 size="sm"
-                className={
-                  variant === "marketing"
-                    ? "rounded-full bg-white text-[#0B0B0C] hover:bg-neutral-200 px-4"
-                    : undefined
-                }
+                variant="dark"
+                onClick={() => router.push("/workspace")}
               >
-                <Link href="/workspace">Get Started</Link>
-              </Button>
+                Get Started
+              </LiquidButton>
             </>
           )}
         </div>
@@ -182,15 +183,17 @@ export function Navbar({ variant = "marketing" }: { variant?: "marketing" | "app
                     Login
                   </Link>
                 </Button>
-                <Button
-                  asChild
+                <LiquidButton
                   size="sm"
-                  className="flex-1 rounded-full bg-white text-[#0B0B0C] hover:bg-neutral-200"
+                  variant="dark"
+                  className="flex-1"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    router.push("/workspace");
+                  }}
                 >
-                  <Link href="/workspace" onClick={() => setMobileOpen(false)}>
-                    Get Started
-                  </Link>
-                </Button>
+                  Get Started
+                </LiquidButton>
               </>
             )}
           </div>
