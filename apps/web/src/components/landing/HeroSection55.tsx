@@ -14,9 +14,8 @@ export interface HeroSection55Props {
 }
 
 /**
- * Hero 55-inspired landing hero:
- * Matte obsidian vector blueprint canvas with animated burnt-orange route,
- * left-aligned editorial typography, and a pill-shaped 3D prompt bar.
+ * Centered landing hero over the 3D multi-color PerspectiveGrid:
+ * large display typography, centered 3D prompt bar, LiquidButtons, and sample presets.
  */
 export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Props) {
   const router = useRouter();
@@ -42,27 +41,27 @@ export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Pro
   };
 
   return (
-    <section className="relative flex min-h-[600px] lg:min-h-[680px] items-center overflow-hidden bg-transparent pointer-events-none">
+    <section className="relative flex min-h-[640px] lg:min-h-[720px] items-center overflow-hidden bg-transparent pointer-events-none">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.62)_0%,transparent_72%)]"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-20 sm:px-6 lg:py-24">
-        <div className="max-w-xl pointer-events-auto">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-20 sm:px-6 lg:py-28">
+        <div className="mx-auto flex max-w-3xl flex-col items-center text-center pointer-events-auto">
           <BlurText
             as="h1"
             text={"From imagination\nto 3D geometry."}
-            className="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[58px] lg:leading-[1.06]"
+            className="mx-auto text-5xl font-semibold tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-[82px] lg:leading-[1.03]"
           />
 
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
+          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#A1A1AA] sm:text-lg">
             Describe any concept or upload a photo — our CUDA workers mesh, texture, and deliver clean GLB in minutes.
           </p>
 
           <form
             onSubmit={handleSubmit}
-            className="mt-8 flex max-w-[480px] items-center gap-2 rounded-full border border-white/15 bg-[#070709]/90 p-1.5 pl-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-md transition-colors focus-within:border-white/30"
+            className="mx-auto mt-9 flex w-full max-w-[540px] items-center gap-2 rounded-full border border-white/15 bg-[#070709]/90 p-1.5 pl-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-md transition-colors focus-within:border-white/30"
           >
             <Box className="h-4 w-4 shrink-0 text-[#71717A]" aria-hidden="true" />
             <label htmlFor="hero-55-prompt" className="sr-only">
@@ -90,11 +89,11 @@ export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Pro
             </LiquidButton>
           </form>
 
-          <p className="mt-3.5 text-xs text-[#71717A]">
+          <p className="mt-3.5 text-center text-xs text-[#71717A]">
             Open-source TRELLIS.2 · Hunyuan3D 2.1 · TripoSR · Zero per-seat lock-in
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
             <LiquidButton
               size="sm"
               variant="dark"
@@ -122,7 +121,7 @@ export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Pro
             </LiquidButton>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
             {SAMPLE_GLB_ASSETS.map((sample) => {
               const isSelected = sample.id === activeSample.id;
               return (
