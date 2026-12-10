@@ -18,7 +18,7 @@ export function ModelCard({
 }) {
   return (
     <div
-      className={`flex flex-col justify-between rounded-xl border bg-[#121214] p-4 transition-colors duration-150 ${
+      className={`flex flex-col justify-between rounded-xl border bg-[#070709]/90 backdrop-blur-sm p-4 transition-colors duration-150 ${
         active ? "border-[#F97316]/60" : "border-white/10 hover:border-white/25"
       }`}
     >

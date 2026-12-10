@@ -33,11 +33,11 @@
 }
 
 :root {
-  --background: #101110;
+  --background: #000000;
   --foreground: #f5f5f0;
-  --card: #171917;
+  --card: #070709;
   --card-foreground: #f5f5f0;
-  --popover: #1c1f1c;
+  --popover: #0b0b0e;
   --popover-foreground: #f5f5f0;
   --primary: #a3e635;
   --primary-foreground: #101110;
@@ -83,7 +83,7 @@
 
 /* Vengeance UI Spotlight Navbar surface & glass border tokens */
 .spotlight-nav-bg {
-  background: rgba(16, 16, 18, 0.88);
+  background: rgba(6, 6, 8, 0.88);
   backdrop-filter: blur(12px);
 }
 

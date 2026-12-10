@@ -88,12 +88,12 @@ export function HeroStudioDock({
   return (
     <div
       id="studio-dock"
-      className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-xl border border-white/10 bg-[#121214]/95 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.85)]"
+      className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-xl border border-white/10 bg-[#060608]/90 backdrop-blur-md shadow-[0_24px_80px_-24px_rgba(0,0,0,0.95)]"
     >
       <BorderBeam duration={14} size={220} colorFrom="#F97316" colorTo="#FFFFFF" />
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
-        <aside className="border-b border-white/10 bg-[#121214] p-3.5 lg:col-span-3 lg:border-b-0 lg:border-r flex flex-col justify-between gap-4">
+        <aside className="border-b border-white/10 bg-[#070709]/95 p-3.5 lg:col-span-3 lg:border-b-0 lg:border-r flex flex-col justify-between gap-4">
           <div className="space-y-4">
             <div className="flex items-center justify-between px-1 py-1">
               <div className="flex items-center gap-2 text-xs font-medium text-white">
@@ -189,7 +189,7 @@ export function HeroStudioDock({
         </aside>
 
         <div className="lg:col-span-9 flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#151518] px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#09090C] px-4 py-2.5">
             <div className="flex items-center gap-2.5 text-xs">
               <TextShimmer active={false} className="font-medium text-[#F5F5F0]">
                 {mode === "text-to-3d"
@@ -227,7 +227,7 @@ export function HeroStudioDock({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
-            <div className="border-b border-white/10 md:col-span-5 md:border-b-0 md:border-r p-4 flex flex-col justify-between gap-4 bg-[#121214]">
+            <div className="border-b border-white/10 md:col-span-5 md:border-b-0 md:border-r p-4 flex flex-col justify-between gap-4 bg-[#070709]">
               {mode === "text-to-3d" ? (
                 <PromptEditor
                   id="hero-prompt"
@@ -265,11 +265,11 @@ export function HeroStudioDock({
               </LiquidButton>
             </div>
 
-            <div className="md:col-span-7 flex flex-col bg-[#0B0B0C]">
+            <div className="md:col-span-7 flex flex-col bg-black">
               <div className="h-[320px] sm:h-[360px] flex flex-col">
                 <ModelViewer modelUrl={activeSample.glbUrl} compact={true} />
               </div>
-              <div className="flex items-center justify-between border-t border-white/10 bg-[#151518] px-3.5 py-2 text-xs">
+              <div className="flex items-center justify-between border-t border-white/10 bg-[#09090C] px-3.5 py-2 text-xs">
                 <span className="font-medium text-[#F5F5F0] truncate">{activeSample.title}</span>
                 <div className="flex items-center gap-2 font-mono text-[11px] text-[#92978F]">
                   <AnimatedCounter

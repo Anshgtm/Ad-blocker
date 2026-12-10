@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`dark ${inter.variable} ${inter.className}`}>
-      <body className="min-h-screen bg-[#101110] text-[#F5F5F0] font-sans selection:bg-[#A3E635]/20 selection:text-[#F5F5F0]">
+      <body className="min-h-screen bg-black text-[#F5F5F0] font-sans selection:bg-[#A3E635]/20 selection:text-[#F5F5F0]">
         <AppProviders>
           {children}
           <ToastViewport />

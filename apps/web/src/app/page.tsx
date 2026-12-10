@@ -132,13 +132,13 @@ export default function HomePage() {
   const proPrice = billing === "annual" ? 19 : 24;
 
   return (
-    <div className="relative min-h-screen bg-[#0B0B0C] text-[#F5F5F5]">
+    <div className="relative min-h-screen bg-black text-[#F5F5F5]">
       {/* Global 3D Perspective Grid Background */}
       <div className="fixed inset-0 z-0">
         <PerspectiveGrid
-          gridSize={34}
-          fadeRadius={82}
-          className="bg-[#0B0B0C] dark:bg-[#0B0B0C] dark:[--fade-stop:#0B0B0C]"
+          gridSize={22}
+          fadeRadius={78}
+          className="bg-black dark:bg-black dark:[--fade-stop:#000000]"
         />
       </div>
 
@@ -293,7 +293,7 @@ export default function HomePage() {
                   />
                 </div>
 
-                <div className="space-y-3 rounded-lg border border-white/10 bg-[#0B0B0C] p-4">
+                <div className="space-y-3 rounded-lg border border-white/10 bg-[#040406] p-4">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-white">
                       {activeFormat.headline}
@@ -324,25 +324,25 @@ export default function HomePage() {
                   <span>Production Use Cases</span>
                 </div>
                 <div className="grid grid-cols-1 gap-3.5 pt-1 text-xs leading-relaxed text-[#A1A1AA] sm:grid-cols-2">
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#0B0B0C] p-4">
+                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
                     <p className="font-medium text-white">Product Design</p>
                     <p>
                       Convert studio reference photos into rotatable inspection assets with real dimensions and triangle budgets.
                     </p>
                   </div>
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#0B0B0C] p-4">
+                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
                     <p className="font-medium text-white">Game Blockouts</p>
                     <p>
                       Rapidly block out props, terrain kits, and architectural modular pieces into Blender or Godot.
                     </p>
                   </div>
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#0B0B0C] p-4">
+                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
                     <p className="font-medium text-white">Web & XR Previews</p>
                     <p>
                       Deliver self-contained compressed GLB files compatible with Three.js and WebXR runtimes.
                     </p>
                   </div>
-                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#0B0B0C] p-4">
+                  <div className="space-y-1.5 rounded-lg border border-white/10 bg-[#040406] p-4">
                     <p className="font-medium text-white">Private Infrastructure</p>
                     <p>
                       Deploy behind VPC firewalls on CUDA nodes with strict JWT ownership validation and isolated Python workers.
@@ -427,7 +427,7 @@ export default function HomePage() {
                 "#FB923C",
                 "#F97316",
               ]}
-              className="h-full bg-[#121214] border-white/10"
+              className="h-full bg-[#060608]/90 border-white/10 backdrop-blur-sm"
             >
               <div className="flex h-full flex-col justify-between space-y-5 p-6">
                 <div className="space-y-2">

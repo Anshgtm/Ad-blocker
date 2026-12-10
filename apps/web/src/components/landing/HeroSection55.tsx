@@ -1,10 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
 import { ArrowDownRight, ArrowUpRight, Box } from "lucide-react";
 import { BlurText } from "@/components/reactbits/BlurText";
-import { HeroBlueprintCanvas } from "@/components/reactbits/HeroBlueprintCanvas";
 import { LiquidButton } from "@/components/ui/liquid-button";
 import { SAMPLE_GLB_ASSETS, type SampleAsset } from "@/lib/sample-catalog";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -22,12 +21,6 @@ export interface HeroSection55Props {
 export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Props) {
   const router = useRouter();
   const { draftPrompt, setDraftPrompt, setMode, setPreviewModel } = useWorkspaceStore();
-  const [pulseKey, setPulseKey] = useState(0);
-
-  const activeIndex = Math.max(
-    0,
-    SAMPLE_GLB_ASSETS.findIndex((item) => item.id === activeSample.id)
-  );
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -46,12 +39,14 @@ export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Pro
 
   const handlePickSample = (sample: SampleAsset) => {
     onSelectSample(sample);
-    setPulseKey((k) => k + 1);
   };
 
   return (
     <section className="relative flex min-h-[600px] lg:min-h-[680px] items-center overflow-hidden bg-transparent pointer-events-none">
-      <HeroBlueprintCanvas activeRouteIndex={activeIndex} pulseKey={pulseKey} />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent"
+      />
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-20 sm:px-6 lg:py-24">
         <div className="max-w-xl pointer-events-auto">
@@ -67,7 +62,7 @@ export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Pro
 
           <form
             onSubmit={handleSubmit}
-            className="mt-8 flex max-w-[480px] items-center gap-2 rounded-full border border-white/15 bg-[#121214]/90 p-1.5 pl-4 shadow-[0_24px_60px_rgba(0,0,0,0.7)] backdrop-blur-md transition-colors focus-within:border-white/30"
+            className="mt-8 flex max-w-[480px] items-center gap-2 rounded-full border border-white/15 bg-[#070709]/90 p-1.5 pl-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-md transition-colors focus-within:border-white/30"
           >
             <Box className="h-4 w-4 shrink-0 text-[#71717A]" aria-hidden="true" />
             <label htmlFor="hero-55-prompt" className="sr-only">
