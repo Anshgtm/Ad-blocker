@@ -136,7 +136,7 @@ export default function HomePage() {
       <HeroSection55 activeSample={activeSample} onSelectSample={handleSelectSample} />
 
       {/* 2. DOCKED INTERACTIVE 3D STUDIO */}
-      <section className="border-b border-white/10 bg-[#0B0B0C]">
+      <section className="bg-[#0B0B0C]">
         <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2">
@@ -189,7 +189,7 @@ export default function HomePage() {
       </section>
 
       {/* 3. HOW IT WORKS (React Bits SpotlightCards) */}
-      <section id="product" className="border-b border-white/10 bg-[#0E0E10]">
+      <section id="product" className="bg-[#0B0B0C]">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
           <div className="mb-10 max-w-xl space-y-2">
             <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
@@ -220,7 +220,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. SAMPLE ASSET SHOWCASE */}
-      <section id="explore" className="border-b border-white/10 bg-[#0B0B0C]">
+      <section id="explore" className="bg-[#0B0B0C]">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1.5">
@@ -251,7 +251,7 @@ export default function HomePage() {
       </section>
 
       {/* 5. SUPPORTED FORMATS & PRODUCTION USE CASES */}
-      <section className="border-b border-white/10 bg-[#0E0E10]">
+      <section className="bg-[#0B0B0C]">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <SpotlightCard className="lg:col-span-6" spotlightColor="rgba(255, 255, 255, 0.06)">
@@ -285,7 +285,7 @@ export default function HomePage() {
                   <p className="text-xs leading-relaxed text-[#A1A1AA]">
                     {activeFormat.summary}
                   </p>
-                  <ul className="space-y-1.5 border-t border-white/10 pt-3">
+                  <ul className="space-y-1.5 pt-2">
                     {activeFormat.specs.map((spec) => (
                       <li key={spec} className="flex items-center gap-2 text-xs text-[#A1A1AA]">
                         <Check className="h-3.5 w-3.5 shrink-0 text-[#F97316]" />
@@ -336,7 +336,7 @@ export default function HomePage() {
       </section>
 
       {/* 6. PRICING */}
-      <section id="pricing" className="border-b border-white/10 bg-[#0B0B0C]">
+      <section id="pricing" className="bg-[#0B0B0C]">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1.5">
@@ -457,7 +457,7 @@ export default function HomePage() {
       </section>
 
       {/* 7. FAQ */}
-      <section id="faq" className="border-b border-white/10 bg-[#0E0E10]">
+      <section id="faq" className="bg-[#0B0B0C]">
         <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
           <h2 className="mb-6 text-xl font-semibold text-white">
             Frequently Asked Questions

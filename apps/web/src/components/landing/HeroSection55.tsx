@@ -49,7 +49,7 @@ export function HeroSection55({ activeSample, onSelectSample }: HeroSection55Pro
   };
 
   return (
-    <section className="relative flex min-h-[600px] lg:min-h-[680px] items-center overflow-hidden border-b border-white/10 bg-[#0B0B0C]">
+    <section className="relative flex min-h-[600px] lg:min-h-[680px] items-center overflow-hidden bg-[#0B0B0C]">
       <HeroBlueprintCanvas activeRouteIndex={activeIndex} pulseKey={pulseKey} />
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-20 sm:px-6 lg:py-24">
