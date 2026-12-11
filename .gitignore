@@ -23,6 +23,7 @@ next-env.d.ts
 .env.local
 .env.*.local
 !.env.example
+.env.example
 
 # Local Storage & Temp Artifacts
 .local-storage/
