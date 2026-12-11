@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Box } from "lucide-react";
-import { AnimatedRays } from "@/components/vengeance/AnimatedRays";
 import { BorderBeam } from "@/components/vengeance/BorderBeam";
+import { PerspectiveGrid } from "@/components/ui/perspective-grid";
 
 type Provider = "Google" | "Apple" | "GitHub";
 
@@ -54,21 +54,28 @@ export function AuthCardShell({
   const [providerNotice, setProviderNotice] = useState<Provider | null>(null);
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-[#0B0D0C] px-4 py-10 text-[#F5F5F0]">
-      <AnimatedRays />
+    <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-black px-4 py-10 text-[#F5F5F0]">
+      <div className="fixed inset-0 z-0">
+        <PerspectiveGrid
+          gridSize={22}
+          fadeRadius={92}
+          className="bg-black dark:bg-black dark:[--fade-stop:#000000]"
+        />
+      </div>
 
-      <div className="relative z-10 w-full max-w-[410px]">
-        <Link
-          href="/"
-          className="mb-6 flex items-center justify-center gap-2.5 text-[#F5F5F0] transition-opacity hover:opacity-85"
-        >
-          <div className="flex h-7 w-7 items-center justify-center rounded-md border border-[#2B302B] bg-[#171917]">
-            <Box className="h-3.5 w-3.5 text-[#A3E635]" />
-          </div>
-          <span className="text-sm font-semibold tracking-tight">MeshForge</span>
-        </Link>
+      <div className="relative z-10 w-full max-w-[410px] pointer-events-none">
+        <div className="pointer-events-auto">
+          <Link
+            href="/"
+            className="mb-6 flex items-center justify-center gap-2.5 text-[#F5F5F0] transition-opacity hover:opacity-85"
+          >
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-[#2B302B] bg-[#171917]">
+              <Box className="h-3.5 w-3.5 text-[#A3E635]" />
+            </div>
+            <span className="text-sm font-semibold tracking-tight">MeshForge</span>
+          </Link>
 
-        <div className="relative overflow-hidden rounded-2xl border border-[#2B302B] bg-[#141615]/95 p-6 shadow-2xl sm:p-7">
+          <div className="relative overflow-hidden rounded-2xl border border-[#2B302B] bg-[#141615]/95 p-6 shadow-2xl sm:p-7 backdrop-blur-md">
           <BorderBeam duration={14} size={180} colorFrom="#A3E635" colorTo="#5EEAD4" />
 
           <div className="relative z-10 space-y-5">
@@ -108,11 +115,12 @@ export function AuthCardShell({
               <span className="relative bg-[#141615] px-3 text-[11px] text-[#71776F]">or</span>
             </div>
 
-            {children}
+              {children}
+            </div>
           </div>
-        </div>
 
-        <div className="mt-5 text-center text-xs text-[#92978F]">{footer}</div>
+          <div className="mt-5 text-center text-xs text-[#92978F]">{footer}</div>
+        </div>
       </div>
     </div>
   );
