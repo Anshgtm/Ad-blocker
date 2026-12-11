@@ -6,8 +6,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { Box } from "lucide-react";
 import { registerSchema, type RegisterInput } from "@platform/shared-validation";
+import { PasswordField } from "@/components/arc/PasswordField";
+import { AuthCardShell } from "@/components/auth/AuthCardShell";
 import { ErrorState } from "@/components/common/States";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,14 +19,18 @@ export default function RegisterPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [productUpdates, setProductUpdates] = useState(false);
 
   const {
     register,
+    watch,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
   });
+
+  const passwordValue = watch("password") ?? "";
 
   const onSubmit = async (values: RegisterInput) => {
     setServerError(null);
@@ -39,62 +44,89 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#101110] p-4">
-      <Link href="/" className="mb-6 flex items-center gap-2.5 text-[#F5F5F0]">
-        <div className="flex h-7 w-7 items-center justify-center rounded border border-[#2B302B] bg-[#171917]">
-          <Box className="h-3.5 w-3.5 text-[#A3E635]" />
-        </div>
-        <span className="text-sm font-semibold tracking-tight">MeshForge</span>
-      </Link>
-
-      <div className="w-full max-w-sm rounded-md border border-[#2B302B] bg-[#171917] p-6 space-y-5">
-        <div className="space-y-1">
-          <h1 className="text-lg font-semibold tracking-tight text-[#F5F5F0]">Create account</h1>
-          <p className="text-xs text-[#92978F]">
-            Start generating Text-to-3D and Image-to-3D assets.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {serverError && <ErrorState title="Registration failed" message={serverError} />}
-
-          <div className="space-y-1.5">
-            <Label htmlFor="name">Name</Label>
-            <Input id="name" placeholder="Alex Rivera" {...register("name")} />
-            {errors.name && <p className="text-[11px] text-[#EF4444]">{errors.name.message}</p>}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="alex@studio.dev" {...register("email")} />
-            {errors.email && <p className="text-[11px] text-[#EF4444]">{errors.email.message}</p>}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="Min 8 chars, uppercase + number"
-              {...register("password")}
-            />
-            {errors.password && (
-              <p className="text-[11px] text-[#EF4444]">{errors.password.message}</p>
-            )}
-          </div>
-
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? "Creating account..." : "Create Account"}
-          </Button>
-        </form>
-
-        <div className="border-t border-[#2B302B] pt-4 text-center text-xs text-[#92978F]">
-          Already have an account?{" "}
-          <Link href="/login" className="text-[#F5F5F0] hover:underline">
-            Login
+    <AuthCardShell
+      title="Create your account"
+      subtitle="Start with your work email. You can invite your team after."
+      footer={
+        <>
+          Have an account?{" "}
+          <Link href="/login" className="font-medium text-[#F5F5F0] hover:underline">
+            Sign in
           </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {serverError && <ErrorState title="Registration failed" message={serverError} />}
+
+        <div className="space-y-1.5">
+          <Label htmlFor="name" className="text-xs font-medium text-[#F5F5F0]">
+            Full name
+          </Label>
+          <Input
+            id="name"
+            placeholder="Jasmine Brooks"
+            className="h-9.5 border-[#2B302B] bg-[#101110] text-sm"
+            {...register("name")}
+          />
+          {errors.name && <p className="text-[11px] text-[#EF4444]">{errors.name.message}</p>}
         </div>
-      </div>
-    </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="email" className="text-xs font-medium text-[#F5F5F0]">
+            Work email
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="name@example.com"
+            className="h-9.5 border-[#2B302B] bg-[#101110] text-sm"
+            {...register("email")}
+          />
+          {errors.email && <p className="text-[11px] text-[#EF4444]">{errors.email.message}</p>}
+        </div>
+
+        <PasswordField
+          id="password"
+          label="Password"
+          placeholder="••••••••"
+          description="Use 8 or more characters."
+          showStrength
+          strengthValue={passwordValue}
+          error={errors.password?.message}
+          {...register("password")}
+        />
+
+        <label className="flex items-center gap-2.5 text-xs text-[#92978F] cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={productUpdates}
+            onChange={(e) => setProductUpdates(e.target.checked)}
+            className="h-3.5 w-3.5 rounded border border-[#2B302B] bg-[#101110] accent-[#A3E635]"
+          />
+          <span>Email me product updates</span>
+        </label>
+
+        <Button
+          type="submit"
+          className="h-10 w-full rounded-lg bg-[#F5F5F0] text-sm font-medium text-[#101110] hover:bg-white"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Creating account..." : "Create account"}
+        </Button>
+
+        <p className="text-center text-[11px] text-[#71776F]">
+          By creating an account you agree to the{" "}
+          <Link href="/docs" className="text-[#92978F] underline underline-offset-2 hover:text-[#F5F5F0]">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/docs" className="text-[#92978F] underline underline-offset-2 hover:text-[#F5F5F0]">
+            Privacy policy
+          </Link>
+          .
+        </p>
+      </form>
+    </AuthCardShell>
   );
 }
