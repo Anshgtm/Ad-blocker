@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Box } from "lucide-react";
-import { BorderBeam } from "@/components/vengeance/BorderBeam";
 import { PerspectiveGrid } from "@/components/ui/perspective-grid";
 
 type Provider = "Google" | "Apple" | "GitHub";
@@ -75,8 +74,7 @@ export function AuthCardShell({
             <span className="text-sm font-semibold tracking-tight">MeshForge</span>
           </Link>
 
-          <div className="relative overflow-hidden rounded-2xl border border-[#2B302B] bg-[#141615]/95 p-6 shadow-2xl sm:p-7 backdrop-blur-md">
-          <BorderBeam duration={14} size={180} colorFrom="#A3E635" colorTo="#5EEAD4" />
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#080909]/95 p-6 shadow-2xl sm:p-7 backdrop-blur-md">
 
           <div className="relative z-10 space-y-5">
             <div className="space-y-1">
@@ -90,7 +88,7 @@ export function AuthCardShell({
                   key={provider}
                   type="button"
                   onClick={() => setProviderNotice(provider)}
-                  className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#2B302B] bg-[#101110] px-3 text-xs font-medium text-[#F5F5F0] transition-colors hover:border-[#3E453E] hover:bg-[#1C1F1C] cursor-pointer"
+                  className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#0D0F0E] px-3 text-xs font-medium text-[#F5F5F0] transition-colors hover:border-white/20 hover:bg-[#141715] cursor-pointer"
                 >
                   {provider === "Google" ? (
                     <GoogleLogo />
@@ -111,8 +109,8 @@ export function AuthCardShell({
             )}
 
             <div className="relative flex items-center justify-center">
-              <div className="absolute inset-x-0 h-px bg-[#2B302B]" />
-              <span className="relative bg-[#141615] px-3 text-[11px] text-[#71776F]">or</span>
+              <div className="absolute inset-x-0 h-px bg-[#1E221E]" />
+              <span className="relative bg-[#080909] px-3 text-[11px] text-[#71776F]">or</span>
             </div>
 
               {children}
