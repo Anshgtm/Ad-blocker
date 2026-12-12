@@ -9,12 +9,12 @@ import { SegmentedControl } from "@/components/arc/SegmentedControl";
 import { HeroSection55 } from "@/components/landing/HeroSection55";
 import { HeroStudioDock } from "@/components/landing/HeroStudioDock";
 import { Navbar } from "@/components/layout/Navbar";
-import { ModelGallery } from "@/components/models/ModelGallery";
 import { BlurText } from "@/components/reactbits/BlurText";
 import { ScrollProgressBar, ScrollReveal } from "@/components/reactbits/ScrollReveal";
 import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
 import { CursorCard } from "@/components/vengeance/CursorCard";
 import { FaqAccordion, type FaqAccordionItem } from "@/components/vengeance/FaqAccordion";
+import { TeamRevealGrid, type TeamRevealItem } from "@/components/vengeance/TeamRevealGrid";
 import { Badge } from "@/components/ui/badge";
 import ExpandableBentoGrid, { type BentoGridItem } from "@/components/ui/expandable-bento-grid";
 import { LiquidButton } from "@/components/ui/liquid-button";
@@ -300,40 +300,51 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. SAMPLE ASSET SHOWCASE */}
-      <section id="explore" className="bg-transparent">
-        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <ScrollReveal className="mb-10 flex flex-col items-center text-center gap-4 pointer-events-auto">
-            <div className="space-y-1.5 flex flex-col items-center">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
-                Sample Showcase
-              </p>
-              <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                Interactive GLB Showcase
-              </h2>
-              <p className="mx-auto max-w-xl text-sm text-[#A1A1AA]">
-                Select any sample asset to inspect geometry, polygon counts, and PBR materials in the studio above.
-              </p>
-            </div>
-            <LiquidButton
-              size="sm"
-              variant="dark"
-              borderColor="rgba(255,255,255,0.28)"
-              onClick={() => router.push("/workspace")}
-            >
-              <span>Open Full Workspace</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </LiquidButton>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.08} className="pointer-events-auto">
-            <ModelGallery
-              samples={SAMPLE_GLB_ASSETS}
-              activeId={activeSample.id}
-              onSelect={handleSelectSample}
-            />
-          </ScrollReveal>
-        </div>
+      {/* 3. SAMPLE ASSET SHOWCASE (Vengeance UI TeamRevealGrid) */}
+      <section id="explore" className="bg-transparent pointer-events-auto">
+        <ScrollReveal>
+          <TeamRevealGrid
+            eyebrow="Sample Showcase"
+            title="Interactive GLB Showcase"
+            description="Hover or select any sample GLB asset to inspect PBR materials, update the live WebGL preview above, or download the mesh."
+            activeId={activeSample.id}
+            autoPlay={false}
+            onActiveChange={(id) => {
+              const found = SAMPLE_GLB_ASSETS.find((sample) => sample.id === id);
+              if (found) handleSelectSample(found);
+            }}
+            items={SAMPLE_GLB_ASSETS.map((sample, index): TeamRevealItem => {
+              const accents = ["#F97316", "#22D3EE", "#A3E635"] as const;
+              const icons = [
+                <Box key="box" className="h-6 w-6" />,
+                <Cpu key="cpu" className="h-6 w-6" />,
+                <Layers key="layers" className="h-6 w-6" />,
+              ] as const;
+              return {
+                id: sample.id,
+                name: sample.title,
+                role: `${sample.category} · ${sample.polygonsEstimate.toLocaleString()} tris`,
+                expertise: `${sample.pbrSummary} — ${sample.promptExample}`,
+                meta: `${sample.supportedFormats.join(" / ").toUpperCase()} · SAMPLE GLB`,
+                href: `/workspace?sample=${sample.id}`,
+                downloadUrl: sample.glbUrl,
+                accent: accents[index % accents.length],
+                icon: icons[index % icons.length],
+              };
+            })}
+            footerAction={
+              <LiquidButton
+                size="sm"
+                variant="dark"
+                borderColor="rgba(255,255,255,0.28)"
+                onClick={() => router.push("/workspace")}
+              >
+                <span>Open Full Workspace</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </LiquidButton>
+            }
+          />
+        </ScrollReveal>
       </section>
 
       {/* 4. EXPANDABLE BENTO CAPABILITIES & EXPORT FORMATS */}
