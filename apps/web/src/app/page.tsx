@@ -3,63 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Box, Check, Cpu, Gamepad2, Globe, Layers, ShieldCheck, Wand2 } from "lucide-react";
-import { SegmentedControl } from "@/components/arc/SegmentedControl";
+import { ArrowUpRight, Box, Cpu, Gamepad2, Globe, Layers, ShieldCheck, Wand2 } from "lucide-react";
 import { HeroSection55 } from "@/components/landing/HeroSection55";
 import { HeroStudioDock } from "@/components/landing/HeroStudioDock";
 import { Navbar } from "@/components/layout/Navbar";
-import { ModelGallery } from "@/components/models/ModelGallery";
 import { BlurText } from "@/components/reactbits/BlurText";
 import { ScrollProgressBar, ScrollReveal } from "@/components/reactbits/ScrollReveal";
-import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
 import { CursorCard } from "@/components/vengeance/CursorCard";
-import { FaqAccordion, type FaqAccordionItem } from "@/components/vengeance/FaqAccordion";
-import { Badge } from "@/components/ui/badge";
+import { TeamRevealGrid, type TeamRevealItem } from "@/components/vengeance/TeamRevealGrid";
 import ExpandableBentoGrid, { type BentoGridItem } from "@/components/ui/expandable-bento-grid";
 import { LiquidButton } from "@/components/ui/liquid-button";
 import { PerspectiveGrid } from "@/components/ui/perspective-grid";
 import { SAMPLE_GLB_ASSETS, type SampleAsset } from "@/lib/sample-catalog";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-
-const FORMAT_DETAILS: Record<
-  "glb" | "gltf" | "obj",
-  { badge: string; headline: string; summary: string; specs: string[] }
-> = {
-  glb: {
-    badge: "Primary Export · Implemented",
-    headline: "Binary GLTF 2.0 with Packed PBR Textures",
-    summary:
-      "Self-contained binary mesh + baseColor, roughness, metallic, and normal maps ready for Three.js, Blender, and Unreal.",
-    specs: [
-      "Centered at world origin (0, 0, 0) & Y-up normalized",
-      "Verified face winding & recalculated vertex normals",
-      "Real thumbnail capture + bounding-box dimensions stored",
-    ],
-  },
-  gltf: {
-    badge: "Standard JSON · Implemented",
-    headline: "Inspectable Scene Graph & Material Manifest",
-    summary:
-      "JSON scene descriptor for web pipelines needing separate buffer inspection and runtime asset introspection.",
-    specs: [
-      "Converted via Trimesh / Blender headless pipeline",
-      "Preserves scene node hierarchy and PBR factor metadata",
-      "Directly streamable into @react-three/fiber viewers",
-    ],
-  },
-  obj: {
-    badge: "Roadmap · Geometry Only",
-    headline: "Wavefront OBJ Mesh Interchange",
-    summary:
-      "Optional legacy DCC interchange planned only where full MTL + texture atlas verification passes without geometric loss.",
-    specs: [
-      "Not enabled on endpoints without active conversion verification",
-      "Use GLB or GLTF today for complete PBR material fidelity",
-      "Check /docs for live export pipeline capabilities",
-    ],
-  },
-};
 
 const BENTO_CAPABILITIES: BentoGridItem[] = [
   {
@@ -184,33 +140,9 @@ const BENTO_CAPABILITIES: BentoGridItem[] = [
   },
 ];
 
-const FAQ_ITEMS: FaqAccordionItem[] = [
-  {
-    question: "Are the landing page 3D assets generated on the fly?",
-    answer:
-      "No. The models on the landing page are verified sample GLB assets so you can test the Three.js viewer immediately without waiting for GPU allocation. Real inference runs asynchronously inside the CUDA worker when triggered from the authenticated Workspace.",
-  },
-  {
-    question: "Which open-source AI models are integrated?",
-    answer:
-      "Image-to-3D supports Microsoft TRELLIS.2 (4B), Tencent Hunyuan3D 2.1, and TripoSR (MIT). Text-to-3D uses a decoupled two-stage open-source Text-to-Image → Image-to-3D strategy alongside compatible text-conditioned checkpoints.",
-  },
-  {
-    question: "How is mesh quality normalized before download?",
-    answer:
-      "Every completed generation passes through a Trimesh, Open3D, and headless Blender post-processing worker that validates manifolds, recalculates normals, centers the origin, computes polygon metadata, and generates a thumbnail before uploading to object storage.",
-  },
-  {
-    question: "Does Text-to-3D or Image-to-3D depend on paid third-party 3D APIs?",
-    answer:
-      "No. The architecture is self-hostable on your own CUDA GPU instances (RTX/A10/L4/A100) using open-source Python workers, FastAPI, Redis/BullMQ, and S3-compatible object storage.",
-  },
-];
-
 export default function HomePage() {
   const router = useRouter();
   const [activeSample, setActiveSample] = useState<SampleAsset>(SAMPLE_GLB_ASSETS[0]!);
-  const [formatTab, setFormatTab] = useState<"glb" | "gltf" | "obj">("glb");
   const { setDraftPrompt, setMode, setPreviewModel } = useWorkspaceStore();
 
   const handleSelectSample = (sample: SampleAsset) => {
@@ -223,8 +155,6 @@ export default function HomePage() {
       isSample: true,
     });
   };
-
-  const activeFormat = FORMAT_DETAILS[formatTab];
 
   return (
     <div className="relative min-h-screen bg-black text-[#F5F5F5]">
@@ -248,22 +178,22 @@ export default function HomePage() {
       {/* 2. DOCKED INTERACTIVE 3D STUDIO */}
       <section className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
-            <div className="space-y-2">
+          <div className="mb-10 flex flex-col items-center text-center gap-4 pointer-events-auto">
+            <div className="space-y-2 flex flex-col items-center">
               <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
                 Interactive Viewport
               </p>
               <BlurText
                 as="h2"
                 text="Live WebGL Studio Preview"
-                className="text-2xl font-semibold tracking-tight text-white sm:text-3xl"
+                className="text-center text-2xl font-semibold tracking-tight text-white sm:text-3xl"
               />
-              <p className="max-w-xl text-sm text-[#A1A1AA]">
+              <p className="mx-auto max-w-xl text-sm text-[#A1A1AA]">
                 Inspect wireframe topology, PBR materials, and switch between Text-to-3D and Image-to-3D before launching the full workspace.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#71717A]">
+            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-[#71717A]">
               <span>Pipelines:</span>
               <CursorCard
                 title="TRELLIS.2 (4B)"
@@ -300,53 +230,64 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. SAMPLE ASSET SHOWCASE */}
-      <section id="explore" className="bg-transparent">
-        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <ScrollReveal className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
-            <div className="space-y-1.5">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
-                Sample Showcase
-              </p>
-              <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                Interactive GLB Showcase
-              </h2>
-              <p className="text-sm text-[#A1A1AA]">
-                Select any sample asset to inspect geometry, polygon counts, and PBR materials in the studio above.
-              </p>
-            </div>
-            <LiquidButton
-              size="sm"
-              variant="dark"
-              borderColor="rgba(255,255,255,0.28)"
-              onClick={() => router.push("/workspace")}
-            >
-              <span>Open Full Workspace</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </LiquidButton>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.08} className="pointer-events-auto">
-            <ModelGallery
-              samples={SAMPLE_GLB_ASSETS}
-              activeId={activeSample.id}
-              onSelect={handleSelectSample}
-            />
-          </ScrollReveal>
-        </div>
+      {/* 3. SAMPLE ASSET SHOWCASE (Vengeance UI TeamRevealGrid) */}
+      <section id="explore" className="bg-transparent pointer-events-auto">
+        <ScrollReveal>
+          <TeamRevealGrid
+            eyebrow="Sample Showcase"
+            title="Interactive GLB Showcase"
+            description="Hover or select any sample GLB asset to inspect PBR materials, update the live WebGL preview above, or download the mesh."
+            activeId={activeSample.id}
+            autoPlay={false}
+            onActiveChange={(id) => {
+              const found = SAMPLE_GLB_ASSETS.find((sample) => sample.id === id);
+              if (found) handleSelectSample(found);
+            }}
+            items={SAMPLE_GLB_ASSETS.map((sample, index): TeamRevealItem => {
+              const accents = ["#F97316", "#22D3EE", "#A3E635"] as const;
+              const icons = [
+                <Box key="box" className="h-6 w-6" />,
+                <Cpu key="cpu" className="h-6 w-6" />,
+                <Layers key="layers" className="h-6 w-6" />,
+              ] as const;
+              return {
+                id: sample.id,
+                name: sample.title,
+                role: `${sample.category} · ${sample.polygonsEstimate.toLocaleString()} tris`,
+                expertise: `${sample.pbrSummary} — ${sample.promptExample}`,
+                meta: `${sample.supportedFormats.join(" / ").toUpperCase()} · SAMPLE GLB`,
+                href: `/workspace?sample=${sample.id}`,
+                downloadUrl: sample.glbUrl,
+                accent: accents[index % accents.length],
+                icon: icons[index % icons.length],
+              };
+            })}
+            footerAction={
+              <LiquidButton
+                size="sm"
+                variant="dark"
+                borderColor="rgba(255,255,255,0.28)"
+                onClick={() => router.push("/workspace")}
+              >
+                <span>Open Full Workspace</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </LiquidButton>
+            }
+          />
+        </ScrollReveal>
       </section>
 
-      {/* 4. EXPANDABLE BENTO CAPABILITIES & EXPORT FORMATS */}
-      <section className="bg-transparent">
+      {/* 4. EXPANDABLE BENTO CAPABILITIES */}
+      <section id="capabilities" className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20 space-y-12">
-          <ScrollReveal className="space-y-2 pointer-events-auto">
+          <ScrollReveal className="flex flex-col items-center text-center space-y-2 pointer-events-auto">
             <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
               Capabilities &amp; Use Cases
             </p>
             <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               Built for Production 3D Pipelines
             </h2>
-            <p className="max-w-2xl text-sm text-[#A1A1AA]">
+            <p className="mx-auto max-w-2xl text-sm text-[#A1A1AA]">
               Click any bento card to inspect architecture specs, supported checkpoints, and mesh post-processing guarantees.
             </p>
           </ScrollReveal>
@@ -354,71 +295,7 @@ export default function HomePage() {
           <ScrollReveal delay={0.08} className="pointer-events-auto">
             <ExpandableBentoGrid items={BENTO_CAPABILITIES} />
           </ScrollReveal>
-
-          <ScrollReveal delay={0.12} className="pointer-events-auto">
-            <SpotlightCard spotlightColor="rgba(255, 255, 255, 0.06)">
-              <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#A1A1AA]">
-                    <Layers className="h-3.5 w-3.5 text-[#F97316]" />
-                    <span>Supported Export Formats</span>
-                  </div>
-                  <SegmentedControl
-                    label="Export format inspector"
-                    value={formatTab}
-                    onValueChange={(v) => setFormatTab(v as "glb" | "gltf" | "obj")}
-                    options={[
-                      { value: "glb", label: "GLB" },
-                      { value: "gltf", label: "GLTF" },
-                      { value: "obj", label: "OBJ" },
-                    ]}
-                  />
-                </div>
-
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={formatTab}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="space-y-3 rounded-lg border border-white/10 bg-[#040406] p-4"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-white">
-                        {activeFormat.headline}
-                      </h3>
-                      <Badge variant={formatTab === "obj" ? "outline" : "default"}>
-                        {activeFormat.badge}
-                      </Badge>
-                    </div>
-                    <p className="text-xs leading-relaxed text-[#A1A1AA]">
-                      {activeFormat.summary}
-                    </p>
-                    <ul className="space-y-1.5 pt-2">
-                      {activeFormat.specs.map((spec) => (
-                        <li key={spec} className="flex items-center gap-2 text-xs text-[#A1A1AA]">
-                          <Check className="h-3.5 w-3.5 shrink-0 text-[#F97316]" />
-                          <span>{spec}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </SpotlightCard>
-          </ScrollReveal>
         </div>
-      </section>
-
-      {/* 5. FAQ */}
-      <section id="faq" className="bg-transparent">
-        <ScrollReveal className="mx-auto max-w-4xl px-4 py-16 sm:px-6 pointer-events-auto">
-          <h2 className="mb-6 text-xl font-semibold text-white">
-            Frequently Asked Questions
-          </h2>
-          <FaqAccordion items={FAQ_ITEMS} defaultOpenIndex={0} />
-        </ScrollReveal>
       </section>
 
       {/* FOOTER */}
