@@ -41,7 +41,7 @@ export function Navbar({ variant = "marketing" }: { variant?: "marketing" | "app
         { href: "/", label: "Home" },
         { href: "/#studio-dock", label: "Studio" },
         { href: "/#explore", label: "Explore" },
-        { href: "/#faq", label: "FAQ" },
+        { href: "/#capabilities", label: "Capabilities" },
         { href: "/docs", label: "Docs" },
       ];
     }
