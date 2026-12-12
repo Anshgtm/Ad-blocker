@@ -248,22 +248,22 @@ export default function HomePage() {
       {/* 2. DOCKED INTERACTIVE 3D STUDIO */}
       <section className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
-            <div className="space-y-2">
+          <div className="mb-10 flex flex-col items-center text-center gap-4 pointer-events-auto">
+            <div className="space-y-2 flex flex-col items-center">
               <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
                 Interactive Viewport
               </p>
               <BlurText
                 as="h2"
                 text="Live WebGL Studio Preview"
-                className="text-2xl font-semibold tracking-tight text-white sm:text-3xl"
+                className="text-center text-2xl font-semibold tracking-tight text-white sm:text-3xl"
               />
-              <p className="max-w-xl text-sm text-[#A1A1AA]">
+              <p className="mx-auto max-w-xl text-sm text-[#A1A1AA]">
                 Inspect wireframe topology, PBR materials, and switch between Text-to-3D and Image-to-3D before launching the full workspace.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#71717A]">
+            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-[#71717A]">
               <span>Pipelines:</span>
               <CursorCard
                 title="TRELLIS.2 (4B)"
@@ -303,15 +303,15 @@ export default function HomePage() {
       {/* 3. SAMPLE ASSET SHOWCASE */}
       <section id="explore" className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20">
-          <ScrollReveal className="mb-8 flex flex-wrap items-end justify-between gap-4 pointer-events-auto">
-            <div className="space-y-1.5">
+          <ScrollReveal className="mb-10 flex flex-col items-center text-center gap-4 pointer-events-auto">
+            <div className="space-y-1.5 flex flex-col items-center">
               <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
                 Sample Showcase
               </p>
               <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Interactive GLB Showcase
               </h2>
-              <p className="text-sm text-[#A1A1AA]">
+              <p className="mx-auto max-w-xl text-sm text-[#A1A1AA]">
                 Select any sample asset to inspect geometry, polygon counts, and PBR materials in the studio above.
               </p>
             </div>
@@ -339,14 +339,14 @@ export default function HomePage() {
       {/* 4. EXPANDABLE BENTO CAPABILITIES & EXPORT FORMATS */}
       <section className="bg-transparent">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-20 space-y-12">
-          <ScrollReveal className="space-y-2 pointer-events-auto">
+          <ScrollReveal className="flex flex-col items-center text-center space-y-2 pointer-events-auto">
             <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
               Capabilities &amp; Use Cases
             </p>
             <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               Built for Production 3D Pipelines
             </h2>
-            <p className="max-w-2xl text-sm text-[#A1A1AA]">
+            <p className="mx-auto max-w-2xl text-sm text-[#A1A1AA]">
               Click any bento card to inspect architecture specs, supported checkpoints, and mesh post-processing guarantees.
             </p>
           </ScrollReveal>
@@ -358,7 +358,7 @@ export default function HomePage() {
           <ScrollReveal delay={0.12} className="pointer-events-auto">
             <SpotlightCard spotlightColor="rgba(255, 255, 255, 0.06)">
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-col items-center text-center gap-3">
                   <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#A1A1AA]">
                     <Layers className="h-3.5 w-3.5 text-[#F97316]" />
                     <span>Supported Export Formats</span>
@@ -414,9 +414,14 @@ export default function HomePage() {
       {/* 5. FAQ */}
       <section id="faq" className="bg-transparent">
         <ScrollReveal className="mx-auto max-w-4xl px-4 py-16 sm:px-6 pointer-events-auto">
-          <h2 className="mb-6 text-xl font-semibold text-white">
-            Frequently Asked Questions
-          </h2>
+          <div className="mb-8 text-center space-y-2">
+            <p className="font-mono text-xs uppercase tracking-wider text-[#F97316]">
+              FAQ
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              Frequently Asked Questions
+            </h2>
+          </div>
           <FaqAccordion items={FAQ_ITEMS} defaultOpenIndex={0} />
         </ScrollReveal>
       </section>
